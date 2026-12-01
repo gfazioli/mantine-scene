@@ -7,6 +7,8 @@ describe('SceneGlobe hexToRgbTuple', () => {
     expect(hexToRgbTuple('rgb(255, 0, 0)')).toEqual([1, 0, 0]);
     expect(hexToRgbTuple('rgba(0 255 0 / 50%)')).toEqual([0, 1, 0]);
     expect(hexToRgbTuple('rgb(100%, 0%, 0%)')).toEqual([1, 0, 0]);
+    // The alpha is ignored, functional or not.
+    expect(hexToRgbTuple('rgba(255, 0, 0, calc(0.5))')).toEqual([1, 0, 0]);
   });
 
   it('falls back to white on what it cannot parse', () => {

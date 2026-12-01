@@ -163,6 +163,25 @@ export interface SceneGlobeProps {
   style?: React.CSSProperties;
 }
 
+// The body of the first `rgb(` or `rgba(` whose next `)` closes a non-empty body: what
+// /rgba?\(([^)]+)\)/ matched, without its quadratic rescans (a value of many `rgb(` and no `)`
+// was scanned once per `rgb(`). The body runs to the first `)`, so a functional alpha such as
+// `calc(0.5)` stays in the ignored fourth component, as before.
+function rgbBody(value: string): string | null {
+  const opener = /rgba?\(/g;
+  for (let m = opener.exec(value); m; m = opener.exec(value)) {
+    const start = m.index + m[0].length;
+    const end = value.indexOf(')', start);
+    if (end === -1) {
+      return null;
+    }
+    if (end > start) {
+      return value.slice(start, end);
+    }
+  }
+  return null;
+}
+
 // Parses any CSS-resolvable Mantine color into a normalised [r, g, b] tuple in 0..1.
 // Returns `[1, 1, 1]` (white) on parse failure so cobe always receives a valid value.
 // Exported for its test only: the package's index does not re-export it.
@@ -184,10 +203,9 @@ export function hexToRgbTuple(hex: string): [number, number, number] {
     return [r, g, b];
   }
   // rgb(a)(...) / rgba percent — extract the first three numeric components.
-  // [^()]: with [^)] a value of many "rgb(" and no ")" was scanned once per "rgb(" (quadratic).
-  const rgbMatch = trimmed.match(/rgba?\(([^()]+)\)/);
-  if (rgbMatch) {
-    const parts = rgbMatch[1].split(/[,\s/]+/).filter(Boolean);
+  const rgb = rgbBody(trimmed);
+  if (rgb) {
+    const parts = rgb.split(/[,\s/]+/).filter(Boolean);
     if (parts.length >= 3) {
       const parseChannel = (s: string) => {
         if (s.endsWith('%')) {
