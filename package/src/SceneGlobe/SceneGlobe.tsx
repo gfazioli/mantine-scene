@@ -165,7 +165,8 @@ export interface SceneGlobeProps {
 
 // Parses any CSS-resolvable Mantine color into a normalised [r, g, b] tuple in 0..1.
 // Returns `[1, 1, 1]` (white) on parse failure so cobe always receives a valid value.
-function hexToRgbTuple(hex: string): [number, number, number] {
+// Exported for its test only: the package's index does not re-export it.
+export function hexToRgbTuple(hex: string): [number, number, number] {
   const trimmed = hex.trim();
   // #rgb / #rgba / #rrggbb / #rrggbbaa
   const hexMatch = trimmed.match(/^#([0-9a-fA-F]{3,8})$/);
@@ -183,7 +184,8 @@ function hexToRgbTuple(hex: string): [number, number, number] {
     return [r, g, b];
   }
   // rgb(a)(...) / rgba percent — extract the first three numeric components.
-  const rgbMatch = trimmed.match(/rgba?\(([^)]+)\)/);
+  // [^()]: with [^)] a value of many "rgb(" and no ")" was scanned once per "rgb(" (quadratic).
+  const rgbMatch = trimmed.match(/rgba?\(([^()]+)\)/);
   if (rgbMatch) {
     const parts = rgbMatch[1].split(/[,\s/]+/).filter(Boolean);
     if (parts.length >= 3) {
