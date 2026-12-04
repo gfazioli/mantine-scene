@@ -56,7 +56,7 @@
   },
   "repository": "https://github.com/gfazioli/mantine-scene.git",
   "dependencies": {
-    "cobe": "^2.0.1"
+    "cobe": "^2.1.0"
   },
   "peerDependencies": {
     "@mantine/core": ">=9.0.0",
