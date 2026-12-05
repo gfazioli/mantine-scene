@@ -1,6 +1,6 @@
 # Mantine Scene Component
 
-<img alt="Mantine Scene" src="https://github.com/gfazioli/mantine-scene/blob/master/logo.jpeg" />
+<img alt="Mantine Scene" src="https://mantine-extensions.vercel.app/images/mantine-scene.jpeg" />
 
 <div align="center">
 
