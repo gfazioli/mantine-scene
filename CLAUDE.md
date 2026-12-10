@@ -2,7 +2,7 @@
 
 ## Project
 `@gfazioli/mantine-scene` — A Mantine component that renders animated, canvas-based decorative backgrounds (aurora, star fields, snow, mesh gradients, and more) with 10 built-in sub-scenes and mouse-tracking support.
-This repo (`mantine-scene`) also serves as the **GitHub template** (`mantine-base-component`) used to bootstrap all 21 Mantine Extensions component repositories. Changes to shared files here (Shell, Footer, scripts, configs) must be propagated manually to all component repos.
+This repo (`mantine-scene`) was created from the **GitHub template** `mantine-base-component`, like every Mantine Extensions component repository. Shared files (Shell, Footer, scripts, configs) change in the template first and are propagated by hand to the component repos.
 
 ## Commands
 | Command | Purpose |
