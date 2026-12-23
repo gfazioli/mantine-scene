@@ -48,6 +48,12 @@ It requires **Mantine 9.x** and **React 19**.
 | `Scene.Beams` | Sweeping light columns or rows with cycled colours and configurable corner radius |
 | `Scene.Globe` | Interactive 3D dotted globe (powered by [cobe](https://github.com/shuding/cobe) — optional peer dep) with markers, arcs (flight paths), drag, inertia, follow-cursor, focus |
 
+## Video tutorial
+
+[![Add an animated background to your page | Mantine Extensions Tutorial 18](https://i.ytimg.com/vi/rDQ47epmyv4/maxresdefault.jpg)](https://www.youtube.com/watch?v=rDQ47epmyv4)
+
+**Add an animated background to your page** (2:03): install Scene, put a fullscreen scene behind a sign-in page, bring your content back in front with pos, build a sunrise from a gradient, waves and a glow, put the layers in the right order, slow the waves down with speed, and give the sun a smaller size on phones. More in the [Mantine Extensions Tutorials](https://www.youtube.com/playlist?list=PLdYqZHmBU1Bk) playlist.
+
 ## Features
 
 - 🎨 **Theme Integration**: All color props accept Mantine theme colors (`MantineColor`)
