@@ -1,6 +1,8 @@
 import { Box, useMantineColorScheme, useMantineTheme, type MantineColor } from '@mantine/core';
+import { useReducedMotion } from '@mantine/hooks';
 import React, { useEffect, useRef } from 'react';
 import { useSceneContext } from '../Scene.context';
+import { loadCobe } from './load-cobe';
 import classes from '../Scene.module.css';
 
 export interface SceneGlobeMarker {
@@ -37,7 +39,7 @@ export interface SceneGlobeProps {
    */
   theta?: number;
 
-  /** When true, the globe spins on its vertical axis at `autoRotateSpeed`.
+  /** When true, the globe spins on its vertical axis at `autoRotateSpeed`. Under reduced motion it stands still, and turns only while dragged.
    *  @default true
    */
   autoRotate?: boolean;
@@ -280,8 +282,16 @@ export function SceneGlobe({
   className,
   style,
 }: SceneGlobeProps) {
-  const { getStyles, mouse } = useSceneContext();
+  const { getStyles, mouse, reducedMotion } = useSceneContext();
   const theme = useMantineTheme();
+  // Scene's stylesheet stops every CSS animation, never the loop below: it asks here instead.
+  const systemReducedMotion = useReducedMotion();
+  const isStill =
+    reducedMotion === 'always' || (reducedMotion !== 'never' && Boolean(systemReducedMotion));
+  const isStillRef = useRef(isStill);
+  useEffect(() => {
+    isStillRef.current = isStill;
+  }, [isStill]);
   const { colorScheme } = useMantineColorScheme();
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -397,12 +407,11 @@ export function SceneGlobe({
     let raf = 0;
     let cancelled = false;
 
-    import('cobe')
-      .then((mod) => {
+    loadCobe()
+      .then((createGlobe) => {
         if (cancelled || !canvasRef.current) {
           return;
         }
-        const createGlobe = mod.default;
         // cobe v2 dropped the `onRender` callback — the returned `globe.update`
         // is what drives the animation. We run our own rAF loop and feed phi/theta
         // each frame, including auto-rotate increments when no pointer drag.
@@ -441,6 +450,9 @@ export function SceneGlobe({
         const clampTheta = (t: number) =>
           Math.max(-Math.PI / 2 + 0.05, Math.min(Math.PI / 2 - 0.05, t));
 
+        let drawnPhi = phiRef.current;
+        let drawnTheta = thetaRef.current;
+
         const tick = () => {
           if (!globe || cancelled) {
             return;
@@ -468,6 +480,10 @@ export function SceneGlobe({
               vPhiRef.current = ((last.phi - first.phi) / dt) * 16;
               vThetaRef.current = ((last.theta - first.theta) / dt) * 16;
             }
+          } else if (isStillRef.current) {
+            // Reduced motion: the globe turns only while it is dragged, with nothing to coast on.
+            vPhiRef.current = 0;
+            vThetaRef.current = 0;
           } else if (followCursor && (localMouseRef.current || mouseRef.current)) {
             // Cursor-driven rotation: additive bias on top of autoRotate.
             // Prefer the local listener (active whenever followCursor is on)
@@ -500,15 +516,20 @@ export function SceneGlobe({
             thetaRef.current = clampTheta(thetaRef.current + vThetaRef.current);
           }
 
-          globe.update({ phi: phiRef.current, theta: thetaRef.current });
+          // A globe that has not turned is already on the canvas: cobe draws it when created, and
+          // again by itself when its map is loaded.
+          if (phiRef.current !== drawnPhi || thetaRef.current !== drawnTheta) {
+            drawnPhi = phiRef.current;
+            drawnTheta = thetaRef.current;
+            globe.update({ phi: drawnPhi, theta: drawnTheta });
+          }
           raf = requestAnimationFrame(tick);
         };
         raf = requestAnimationFrame(tick);
       })
       .catch(() => {
-        // cobe is an optional peer dependency. When missing, we silently
-        // render the empty canvas — the docs section explains the install
-        // requirement instead.
+        // cobe is a dependency of the package, but loaded only when a globe is on the page: if its
+        // chunk cannot be fetched (offline, blocked), the canvas stays empty and the page works.
       });
 
     return () => {

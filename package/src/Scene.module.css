@@ -21,14 +21,93 @@
 /* ============================================
    Scene - Reduced Motion
    ============================================ */
+/* Stopping the animation is not enough for the layers that start from nothing: a radar and a
+   twinkling sky would be empty. They rest in a picture taken from their own movement. What is only
+   movement (snow, rain, confetti, shooting stars, the warp) goes away whole, or it would leave its
+   starting line behind: a row of cut flakes on the top edge, a blot in the middle. The rules are
+   scoped to the two triggers, not the base ones, because a radar's rings wait for their turn with a
+   positive delay and would show the still picture meanwhile. The arcs open their free sides, or the
+   blur around a ring is cut flat. Both blocks are the same: keep them so. */
 @media (prefers-reduced-motion: reduce) {
   .root[data-reduced-motion='auto'] * {
     animation: none !important;
+  }
+
+  .root[data-reduced-motion='auto'] :is(.shootingStar, .snow, .rain, .confetti, .starWarp) {
+    display: none;
+  }
+
+  .root[data-reduced-motion='auto'] .radarWave {
+    width: calc(var(--scene-radar-size, 1400px) * var(--scene-radar-still));
+    height: calc(var(--scene-radar-size, 1400px) * var(--scene-radar-still));
+    opacity: calc(
+      var(--scene-radar-peak-opacity, 0.45) * min(1, 1.2 * (1 - var(--scene-radar-still)))
+    );
+    transform: translate(-50%, -50%);
+    will-change: auto;
+  }
+
+  .root[data-reduced-motion='auto'] .radarShapeArcUp {
+    clip-path: inset(-100vmax -100vmax 50% -100vmax);
+  }
+
+  .root[data-reduced-motion='auto'] .radarShapeArcDown {
+    clip-path: inset(50% -100vmax -100vmax -100vmax);
+  }
+
+  .root[data-reduced-motion='auto'] .radarShapeArcLeft {
+    clip-path: inset(-100vmax 50% -100vmax -100vmax);
+  }
+
+  .root[data-reduced-motion='auto'] .radarShapeArcRight {
+    clip-path: inset(-100vmax -100vmax -100vmax 50%);
+  }
+
+  .root[data-reduced-motion='auto'] .starFieldDotTwinkle {
+    opacity: calc(0.15 + 0.85 * var(--scene-starfield-still));
+    transform: scale(calc(0.5 + 0.5 * var(--scene-starfield-still)));
+    will-change: auto;
   }
 }
 
 .root[data-reduced-motion='always'] * {
   animation: none !important;
+}
+
+.root[data-reduced-motion='always'] :is(.shootingStar, .snow, .rain, .confetti, .starWarp) {
+  display: none;
+}
+
+.root[data-reduced-motion='always'] .radarWave {
+  width: calc(var(--scene-radar-size, 1400px) * var(--scene-radar-still));
+  height: calc(var(--scene-radar-size, 1400px) * var(--scene-radar-still));
+  opacity: calc(
+    var(--scene-radar-peak-opacity, 0.45) * min(1, 1.2 * (1 - var(--scene-radar-still)))
+  );
+  transform: translate(-50%, -50%);
+  will-change: auto;
+}
+
+.root[data-reduced-motion='always'] .radarShapeArcUp {
+  clip-path: inset(-100vmax -100vmax 50% -100vmax);
+}
+
+.root[data-reduced-motion='always'] .radarShapeArcDown {
+  clip-path: inset(50% -100vmax -100vmax -100vmax);
+}
+
+.root[data-reduced-motion='always'] .radarShapeArcLeft {
+  clip-path: inset(-100vmax 50% -100vmax -100vmax);
+}
+
+.root[data-reduced-motion='always'] .radarShapeArcRight {
+  clip-path: inset(-100vmax -100vmax -100vmax 50%);
+}
+
+.root[data-reduced-motion='always'] .starFieldDotTwinkle {
+  opacity: calc(0.15 + 0.85 * var(--scene-starfield-still));
+  transform: scale(calc(0.5 + 0.5 * var(--scene-starfield-still)));
+  will-change: auto;
 }
 
 /* ============================================

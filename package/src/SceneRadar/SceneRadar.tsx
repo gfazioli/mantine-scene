@@ -32,7 +32,7 @@ export interface SceneRadarProps {
    */
   interval?: number;
 
-  /** Seconds for a single wave to travel from origin to `maxRadius`.
+  /** Seconds for a single wave to grow from the origin to `size`.
    *  @default 6
    */
   duration?: number;
@@ -57,7 +57,7 @@ export interface SceneRadarProps {
    */
   blur?: number;
 
-  /** Brightness at the moment a wave finishes emerging (10% into its lifecycle). Decays linearly to 0 across the rest of the journey.
+  /** Brightness at the moment a wave finishes emerging (10% into its lifecycle). From there it fades to 0 as the ring reaches `size`.
    *  @default 0.45
    */
   peakOpacity?: number;
@@ -187,7 +187,13 @@ export function SceneRadar({
         <span
           key={i}
           className={waveClassName}
-          style={{ animationDelay: `${i * interval}s` }}
+          style={
+            {
+              animationDelay: `${i * interval}s`,
+              // Where the ring rests under reduced motion, as a share of `size`
+              '--scene-radar-still': (i + 1) / (count + 2),
+            } as React.CSSProperties
+          }
           aria-hidden="true"
         />
       ))}

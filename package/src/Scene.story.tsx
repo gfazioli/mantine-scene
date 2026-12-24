@@ -387,3 +387,98 @@ export function MousePositionCallback() {
     </Stack>
   );
 }
+
+const CELL: React.CSSProperties = { position: 'relative', height: 200, overflow: 'hidden' };
+
+const LAYERS: [string, React.ReactNode][] = [
+  ['Gradient', <Scene.Gradient key="1" colors={['#4c6ef5', '#fa5252']} animate />],
+  ['Glow', <Scene.Glow key="2" color="#4c6ef5" size={200} blur={40} driftX="20px" />],
+  ['DotGrid', <Scene.DotGrid key="3" color="#4c6ef5" />],
+  ['Mesh', <Scene.Mesh key="4" animate />],
+  ['Noise', <Scene.Noise key="5" opacity={0.4} />],
+  ['StarField', <Scene.StarField key="6" />],
+  ['Waves', <Scene.Waves key="7" height={120} />],
+  ['Aurora', <Scene.Aurora key="8" />],
+  ['Beams', <Scene.Beams key="9" />],
+  ['Radar', <Scene.Radar key="10" size="260px" />],
+  ['Globe', <Scene.Globe key="11" size={180} />],
+  ['ShootingStar', <Scene.ShootingStar key="12" />],
+  ['Snow', <Scene.Snow key="13" />],
+  ['Rain', <Scene.Rain key="14" />],
+  ['Confetti', <Scene.Confetti key="15" />],
+  ['StarWarp', <Scene.StarWarp key="16" />],
+];
+
+/** Every layer with its motion off: what stands still, and what is not there at all (#53, #54) */
+export function ReducedMotion({ reducedMotion }: { reducedMotion: 'auto' | 'always' | 'never' }) {
+  return (
+    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 8 }}>
+      {LAYERS.map(([name, layer]) => (
+        <div key={name}>
+          <Text size="xs">{name}</Text>
+          <div data-layer={name} style={{ ...CELL, background: '#1a1b1e' }}>
+            <Scene reducedMotion={reducedMotion}>{layer}</Scene>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+ReducedMotion.args = { reducedMotion: 'always' };
+ReducedMotion.argTypes = {
+  reducedMotion: { options: ['auto', 'always', 'never'], control: { type: 'select' } },
+};
+
+/** The pulse on its own, with a control for each prop (#10) */
+export function Radar(props: any) {
+  return (
+    <div style={{ ...CELL, height: 420, background: '#1a1b1e' }}>
+      <Scene>
+        <Scene.Radar {...props} size={`${props.size}px`} />
+      </Scene>
+    </div>
+  );
+}
+Radar.args = {
+  shape: 'arc',
+  arcDirection: 'up',
+  count: 4,
+  interval: 1.5,
+  duration: 6,
+  size: 900,
+  strokeWidth: 2,
+  blur: 0,
+  peakOpacity: 0.45,
+  color: 'blue',
+};
+Radar.argTypes = {
+  shape: { options: ['arc', 'circle'], control: { type: 'select' } },
+  arcDirection: { options: ['up', 'down', 'left', 'right'], control: { type: 'select' } },
+  count: { control: { type: 'range', min: 1, max: 12, step: 1 } },
+  interval: { control: { type: 'range', min: 0.2, max: 4, step: 0.1 } },
+  duration: { control: { type: 'range', min: 1, max: 12, step: 0.5 } },
+  size: { control: { type: 'range', min: 100, max: 2000, step: 50 } },
+  strokeWidth: { control: { type: 'range', min: 1, max: 12, step: 1 } },
+  blur: { control: { type: 'range', min: 0, max: 20, step: 1 } },
+  peakOpacity: { control: { type: 'range', min: 0, max: 1, step: 0.05 } },
+  color: { control: { type: 'text' } },
+};
+
+/** Every wave shows above the one in front of it, whatever the count and the edge (#55) */
+export function WavesStack() {
+  return (
+    <Stack>
+      {[1, 2, 3, 5, 8].map((count) => (
+        <Group key={count} grow gap="xs">
+          {(['bottom', 'top'] as const).map((position) => (
+            <div key={position} data-waves={`${count}-${position}`} style={CELL}>
+              <Scene>
+                <Scene.Waves count={count} position={position} height={180} />
+              </Scene>
+            </div>
+          ))}
+        </Group>
+      ))}
+    </Stack>
+  );
+}

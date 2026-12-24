@@ -197,6 +197,94 @@ describe('Scene', () => {
     });
   });
 
+  describe('Waves order and opacity (#55)', () => {
+    const renderWaves = (props: React.ComponentProps<typeof Scene.Waves>) => {
+      const { container } = render(
+        <Scene>
+          <Scene.Waves height={240} {...props} />
+        </Scene>
+      );
+      return Array.from(container.querySelectorAll('svg'));
+    };
+    /** Mean distance of a wave from the edge its layer is anchored to */
+    const reach = (svg: SVGSVGElement, position: string) => {
+      const d = svg.querySelector('path')!.getAttribute('d')!;
+      const ys = [...d.matchAll(/[ML] [\d.]+ (-?[\d.]+)/g)].slice(0, -2).map((m) => Number(m[1]));
+      const mean = ys.reduce((sum, y) => sum + y, 0) / ys.length;
+      return position === 'bottom' ? 240 - mean : mean;
+    };
+
+    it.each(['bottom', 'top'] as const)(
+      'each wave reaches further than the one in front of it, %s',
+      (position) => {
+        for (let count = 2; count <= 8; count++) {
+          const reaches = renderWaves({ count, position }).map((svg) => reach(svg, position));
+          expect(reaches).toHaveLength(count);
+          for (let i = 1; i < count; i++) {
+            expect(reaches[i]).toBeLessThan(reaches[i - 1] - 1);
+          }
+        }
+      }
+    );
+
+    it('leaves a single wave where it was, on the edge', () => {
+      expect(reach(renderWaves({ count: 1 })[0], 'bottom')).toBeCloseTo(0, 0);
+    });
+
+    it('is translucent only behind, unless the colours are not shades of one palette', () => {
+      const opacities = (colors: React.ComponentProps<typeof Scene.Waves>['colors']) =>
+        renderWaves({ count: 4, colors }).map((svg) =>
+          Number(Number(svg.style.opacity).toFixed(2))
+        );
+      expect(opacities('blue')).toEqual([0.6, 1, 1, 1]);
+      expect(opacities('white')).toEqual([0.6, 0.7, 0.8, 0.9]);
+      expect(opacities(['blue', 'red'])).toEqual([0.6, 0.7, 0.8, 0.9]);
+    });
+  });
+
+  describe('the still picture of reduced motion (#54)', () => {
+    it('spreads the rings of the radar evenly, short of its size', () => {
+      const shares = (count: number) => {
+        const { container } = render(
+          <Scene>
+            <Scene.Radar count={count} />
+          </Scene>
+        );
+        return Array.from(container.querySelectorAll('span')).map((ring) =>
+          Number(Number(ring.style.getPropertyValue('--scene-radar-still')).toFixed(3))
+        );
+      };
+      expect(shares(1)).toEqual([0.333]);
+      expect(shares(4)).toEqual([0.167, 0.333, 0.5, 0.667]);
+    });
+
+    it('gives every twinkling star its brightness, and moves none of them', () => {
+      const stars = (twinkle: boolean) => {
+        const { container } = render(
+          <Scene>
+            <Scene.StarField count={20} twinkle={twinkle} />
+          </Scene>
+        );
+        return Array.from(container.querySelectorAll<HTMLElement>('[style*="left"]'));
+      };
+      const still = stars(true).map((star) =>
+        star.style.getPropertyValue('--scene-starfield-still')
+      );
+      expect(still).toHaveLength(20);
+      still.forEach((value) => {
+        expect(Number(value)).toBeGreaterThanOrEqual(0);
+        expect(Number(value)).toBeLessThanOrEqual(1);
+      });
+      expect(new Set(still).size).toBeGreaterThan(10);
+      stars(false).forEach((star) =>
+        expect(star.style.getPropertyValue('--scene-starfield-still')).toBe('')
+      );
+      // Where seed 42 has always put its first star
+      expect(parseFloat(stars(true)[0].style.left)).toBeCloseTo(60.11038, 3);
+      expect(parseFloat(stars(true)[0].style.top)).toBeCloseTo(44.829, 3);
+    });
+  });
+
   it('renders Radar sub-component', () => {
     const { container } = render(
       <Scene>

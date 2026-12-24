@@ -335,7 +335,7 @@ export const Scene = factory<SceneFactory>((_props) => {
   const mergeRefs = useMergedRef(ref as React.Ref<HTMLDivElement>, containerRef);
 
   return (
-    <SceneProvider value={{ getStyles, mouse, fullscreen: !!fullscreen }}>
+    <SceneProvider value={{ getStyles, mouse, fullscreen: !!fullscreen, reducedMotion }}>
       <Box
         ref={mergeRefs}
         aria-hidden="true"
