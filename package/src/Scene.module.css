@@ -27,17 +27,17 @@
    starting line behind: a row of cut flakes on the top edge, a blot in the middle. The rules are
    scoped to the two triggers, not the base ones, because a radar's rings wait for their turn with a
    positive delay and would show the still picture meanwhile. The arcs open their free sides, or the
-   blur around a ring is cut flat. Both blocks are the same: keep them so. */
-@media (prefers-reduced-motion: reduce) {
-  .root[data-reduced-motion='auto'] * {
+   blur around a ring is cut flat. */
+@define-mixin scene-still $mode {
+  .root[data-reduced-motion='$mode'] * {
     animation: none !important;
   }
 
-  .root[data-reduced-motion='auto'] :is(.shootingStar, .snow, .rain, .confetti, .starWarp) {
+  .root[data-reduced-motion='$mode'] :is(.shootingStar, .snow, .rain, .confetti, .starWarp) {
     display: none;
   }
 
-  .root[data-reduced-motion='auto'] .radarWave {
+  .root[data-reduced-motion='$mode'] .radarWave {
     width: calc(var(--scene-radar-size, 1400px) * var(--scene-radar-still));
     height: calc(var(--scene-radar-size, 1400px) * var(--scene-radar-still));
     opacity: calc(
@@ -47,68 +47,34 @@
     will-change: auto;
   }
 
-  .root[data-reduced-motion='auto'] .radarShapeArcUp {
+  .root[data-reduced-motion='$mode'] .radarShapeArcUp {
     clip-path: inset(-100vmax -100vmax 50% -100vmax);
   }
 
-  .root[data-reduced-motion='auto'] .radarShapeArcDown {
+  .root[data-reduced-motion='$mode'] .radarShapeArcDown {
     clip-path: inset(50% -100vmax -100vmax -100vmax);
   }
 
-  .root[data-reduced-motion='auto'] .radarShapeArcLeft {
+  .root[data-reduced-motion='$mode'] .radarShapeArcLeft {
     clip-path: inset(-100vmax 50% -100vmax -100vmax);
   }
 
-  .root[data-reduced-motion='auto'] .radarShapeArcRight {
+  .root[data-reduced-motion='$mode'] .radarShapeArcRight {
     clip-path: inset(-100vmax -100vmax -100vmax 50%);
   }
 
-  .root[data-reduced-motion='auto'] .starFieldDotTwinkle {
+  .root[data-reduced-motion='$mode'] .starFieldDotTwinkle {
     opacity: calc(0.15 + 0.85 * var(--scene-starfield-still));
     transform: scale(calc(0.5 + 0.5 * var(--scene-starfield-still)));
     will-change: auto;
   }
 }
 
-.root[data-reduced-motion='always'] * {
-  animation: none !important;
+@media (prefers-reduced-motion: reduce) {
+  @mixin scene-still auto;
 }
 
-.root[data-reduced-motion='always'] :is(.shootingStar, .snow, .rain, .confetti, .starWarp) {
-  display: none;
-}
-
-.root[data-reduced-motion='always'] .radarWave {
-  width: calc(var(--scene-radar-size, 1400px) * var(--scene-radar-still));
-  height: calc(var(--scene-radar-size, 1400px) * var(--scene-radar-still));
-  opacity: calc(
-    var(--scene-radar-peak-opacity, 0.45) * min(1, 1.2 * (1 - var(--scene-radar-still)))
-  );
-  transform: translate(-50%, -50%);
-  will-change: auto;
-}
-
-.root[data-reduced-motion='always'] .radarShapeArcUp {
-  clip-path: inset(-100vmax -100vmax 50% -100vmax);
-}
-
-.root[data-reduced-motion='always'] .radarShapeArcDown {
-  clip-path: inset(50% -100vmax -100vmax -100vmax);
-}
-
-.root[data-reduced-motion='always'] .radarShapeArcLeft {
-  clip-path: inset(-100vmax 50% -100vmax -100vmax);
-}
-
-.root[data-reduced-motion='always'] .radarShapeArcRight {
-  clip-path: inset(-100vmax -100vmax -100vmax 50%);
-}
-
-.root[data-reduced-motion='always'] .starFieldDotTwinkle {
-  opacity: calc(0.15 + 0.85 * var(--scene-starfield-still));
-  transform: scale(calc(0.5 + 0.5 * var(--scene-starfield-still)));
-  will-change: auto;
-}
+@mixin scene-still always;
 
 /* ============================================
    Scene - Lazy paused state (off-screen)

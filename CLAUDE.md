@@ -47,7 +47,7 @@ Rollup bundles to dual ESM/CJS with `'use client'` banner. CSS modules hashed wi
 
 ## Component Details
 - **Compound component pattern**: Sub-scenes are registered as static properties on `Scene` (e.g., `Scene.Aurora`, `Scene.Snow`, `Scene.StarWarp`). Each sub-scene is a standalone component that reads mouse position from `SceneProvider` context.
-- **Reduced motion**: the stylesheet turns every animation off, which leaves the layers that start from nothing empty. Each new layer needs an answer, in both still blocks of `Scene.module.css` (the media query for `auto`, and `always`): nothing to do, a still picture, or `display: none`. A layer driven by a script reads `reducedMotion` from the context, as `SceneGlobe` does. The story `ReducedMotion` shows all sixteen.
+- **Reduced motion**: the stylesheet turns every animation off, which leaves the layers that start from nothing empty. Each new layer needs an answer, in the `scene-still` mixin of `Scene.module.css` (used for `auto` under the media query, and for `always`): nothing to do, a still picture, or `display: none`. A layer driven by a script reads `reducedMotion` from the context, as `SceneGlobe` does. The story `ReducedMotion` shows all sixteen.
 - **Waves**: the back wave (index 0) reaches furthest from the edge and each one in front stops shorter, or the front ones hide the rest. With shades of one palette only the back one is translucent: stacked translucent shades cancel out on a dark background.
 - **StarField**: never add an `rng()` call per star, it would move every star of every existing `seed`.
 - **Tests with `jest.mock`**: esbuild-jest then runs Babel first, which drops the React import if only JSX uses it and rejects imported types in annotations. Use `React.createElement` there.
