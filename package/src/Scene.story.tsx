@@ -434,7 +434,7 @@ export function Radar(props: any) {
   return (
     <div style={{ ...CELL, height: 420, background: '#1a1b1e' }}>
       <Scene>
-        <Scene.Radar {...props} size={`${props.size}px`} />
+        <Scene.Radar {...props} size={`${props.size}px`} origin={props.origin || undefined} />
       </Scene>
     </div>
   );
@@ -454,6 +454,8 @@ Radar.args = {
 Radar.argTypes = {
   shape: { options: ['arc', 'circle'], control: { type: 'select' } },
   arcDirection: { options: ['up', 'down', 'left', 'right'], control: { type: 'select' } },
+  // No value on purpose: without one the origin follows shape and arcDirection
+  origin: { control: { type: 'text' } },
   count: { control: { type: 'range', min: 1, max: 12, step: 1 } },
   interval: { control: { type: 'range', min: 0.2, max: 4, step: 0.1 } },
   duration: { control: { type: 'range', min: 1, max: 12, step: 0.5 } },
