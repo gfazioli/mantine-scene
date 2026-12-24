@@ -76,6 +76,8 @@ interface StarData {
   size: number;
   duration: number;
   delay: number;
+  /** Brightness (0-1) where its animation starts, for the sky of reduced motion */
+  still: string;
 }
 
 const MAX_STARS = 500;
@@ -94,15 +96,16 @@ function generateStars(
   const stars: StarData[] = [];
 
   for (let i = 0; i < count; i++) {
-    stars.push({
-      x: rng() * 100,
-      y: rng() * 100,
-      size: minSize + rng() * spanSize,
-      duration: minDuration + rng() * spanDuration,
-      // Negative animation-delay starts every star at a different phase so the
-      // field "breathes" rather than pulsing in sync.
-      delay: -(rng() * (minDuration + spanDuration)),
-    });
+    // The order of the draws is part of every seed's sky
+    const x = rng() * 100;
+    const y = rng() * 100;
+    const size = minSize + rng() * spanSize;
+    const duration = minDuration + rng() * spanDuration;
+    // Negative animation-delay starts every star at a different phase so the
+    // field "breathes" rather than pulsing in sync.
+    const delay = -(rng() * (minDuration + spanDuration));
+    const still = (Math.sin((Math.PI * delay) / duration) ** 2).toFixed(3);
+    stars.push({ x, y, size, duration, delay, still });
   }
 
   return stars;
@@ -170,10 +173,7 @@ export function SceneStarField({
               backgroundColor: resolvedColor,
               animationDuration: twinkle ? `${star.duration}s` : undefined,
               animationDelay: twinkle ? `${star.delay}s` : undefined,
-              // How bright the star is where its animation starts, for the sky of reduced motion
-              '--scene-starfield-still': twinkle
-                ? (Math.sin((Math.PI * star.delay) / star.duration) ** 2).toFixed(3)
-                : undefined,
+              '--scene-starfield-still': twinkle ? star.still : undefined,
             } as React.CSSProperties
           }
         />
