@@ -112,6 +112,14 @@ function buildWavePath(
   return `${head} ${lines} L ${totalWidth} ${closeY} L 0 ${closeY} Z`;
 }
 
+/** Whether the layers take their shades from one palette of the theme */
+function isPalette(
+  colors: MantineColor | MantineColor[],
+  theme: ReturnType<typeof useMantineTheme>
+): colors is MantineColor {
+  return !Array.isArray(colors) && Object.keys(theme.colors ?? {}).includes(colors);
+}
+
 function resolveLayerColor(
   colors: MantineColor | MantineColor[],
   index: number,
@@ -125,8 +133,7 @@ function resolveLayerColor(
   // Standalone CSS colors (white, black, #fff, rgb(...)) are returned as-is so the
   // SVG fill stays valid — otherwise `${colors}.9` becomes an invalid string and
   // the path falls back to currentColor (black on dark backgrounds).
-  const palettes = Object.keys(theme.colors ?? {});
-  if (palettes.includes(colors)) {
+  if (isPalette(colors, theme)) {
     const shadeRange = [9, 8, 7, 6, 5, 4, 3, 2];
     const shadeIndex = Math.min(shadeRange.length - 1, layerCount - 1 - index);
     const shade = shadeRange[shadeIndex] ?? 5;
@@ -165,9 +172,9 @@ export function SceneWaves({
       const freqJitter = Math.round((rng() - 0.5) * 2);
       const layerFreq = Math.max(1, baseFrequency + freqJitter);
       const phase = rng() * Math.PI * 2;
-      // Foreground layers (higher index) sit lower (or higher when position='top'),
-      // creating a stacked parallax look.
-      const layerOffset = (i / cappedCount) * (height * 0.45);
+      // The back layer (index 0) reaches furthest from the anchored edge and each layer in front
+      // stops shorter, so every wave shows above the one in front of it.
+      const layerOffset = ((cappedCount - 1 - i) / cappedCount) * (height * 0.45);
       const baseline = position === 'bottom' ? height - layerOffset : layerOffset;
       const fill = resolveLayerColor(colors, i, cappedCount, theme);
       // Speed differential controlled by `parallax`. Layer factor goes from -1 (back) to +1 (front).
@@ -176,8 +183,10 @@ export function SceneWaves({
       const speedMultiplier = Math.max(0.05, 1 + 0.4 * parallax * layerFactor);
       const layerSpeed = speedMultiplier * Math.max(0.05, speed);
       const duration = 30 / layerSpeed;
-      // Slight per-layer opacity variation
-      const layerOpacity = 0.6 + (i / cappedCount) * 0.4;
+      // Shades of one palette: only the back wave is translucent, because stacked translucent
+      // shades cancel out on a dark background and the edges disappear. With colours of the user's
+      // own, or a single one, the translucency is what tells the layers apart.
+      const layerOpacity = isPalette(colors, theme) && i > 0 ? 1 : 0.6 + (i / cappedCount) * 0.4;
       const path = buildWavePath(
         VIEW_WIDTH,
         height,

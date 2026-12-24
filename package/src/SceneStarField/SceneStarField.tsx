@@ -161,15 +161,21 @@ export function SceneStarField({
         <Box
           key={i}
           className={twinkle ? classes.starFieldDotTwinkle : classes.starFieldDot}
-          style={{
-            left: `${star.x}%`,
-            top: `${star.y}%`,
-            width: `${star.size}px`,
-            height: `${star.size}px`,
-            backgroundColor: resolvedColor,
-            animationDuration: twinkle ? `${star.duration}s` : undefined,
-            animationDelay: twinkle ? `${star.delay}s` : undefined,
-          }}
+          style={
+            {
+              left: `${star.x}%`,
+              top: `${star.y}%`,
+              width: `${star.size}px`,
+              height: `${star.size}px`,
+              backgroundColor: resolvedColor,
+              animationDuration: twinkle ? `${star.duration}s` : undefined,
+              animationDelay: twinkle ? `${star.delay}s` : undefined,
+              // How bright the star is where its animation starts, for the sky of reduced motion
+              '--scene-starfield-still': twinkle
+                ? (Math.sin((Math.PI * star.delay) / star.duration) ** 2).toFixed(3)
+                : undefined,
+            } as React.CSSProperties
+          }
         />
       ))}
     </Box>

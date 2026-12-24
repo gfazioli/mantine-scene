@@ -46,7 +46,7 @@ It requires **Mantine 9.x** and **React 19**.
 | `Scene.Aurora` | Shimmering aurora borealis bands with wave animation |
 | `Scene.Radar` | Concentric Wi-Fi / radar pulses with arc or circle shape and smart-default origin |
 | `Scene.Beams` | Sweeping light columns or rows with cycled colours and configurable corner radius |
-| `Scene.Globe` | Interactive 3D dotted globe (powered by [cobe](https://github.com/shuding/cobe) — optional peer dep) with markers, arcs (flight paths), drag, inertia, follow-cursor, focus |
+| `Scene.Globe` | Interactive 3D dotted globe (powered by [cobe](https://github.com/shuding/cobe), included and loaded on demand) with markers, arcs (flight paths), drag, inertia, follow-cursor, focus |
 
 ## Video tutorial
 
@@ -59,11 +59,11 @@ It requires **Mantine 9.x** and **React 19**.
 - 🎨 **Theme Integration**: All color props accept Mantine theme colors (`MantineColor`)
 - 🧩 **Composable**: Freely combine any number of sub-components — layer order follows DOM order
 - ✨ **Rich Animations**: GPU-accelerated CSS animations (transform/opacity) with per-component controls
-- 🌍 **3D Globe**: Interactive WebGL globe with markers, arcs, drag, inertia, and follow-cursor — `cobe` ships as an optional peer dep so it never weighs on consumers who don't use it
+- 🌍 **3D Globe**: Interactive WebGL globe with markers, arcs, drag, inertia, and follow-cursor — `cobe` comes with the package and is loaded only when a globe is on the page
 - 🖱️ **Interactive Mode**: Enable mouse tracking — Glow, Gradient, StarWarp and Globe react to cursor position with configurable LERP easing. Use `onMousePosition` to pipe smoothed coordinates to external UI
 - 💤 **Lazy Mode**: Optional `lazy` prop pauses every child animation and the internal rAF loop when the scene leaves the viewport (via `IntersectionObserver`) — zero React re-renders
 - 📱 **Responsive Props**: Dimension props (`size`, `blur`, `spacing`) use Mantine's native `StyleProp<T>` with `InlineStyles` + media queries — zero re-renders on resize, same pattern as `SimpleGrid`
-- ♿ **Accessibility**: `aria-hidden="true"` by default; respects `prefers-reduced-motion` with configurable `reducedMotion` prop
+- ♿ **Accessibility**: `aria-hidden="true"` by default; respects `prefers-reduced-motion` with configurable `reducedMotion` prop, leaving a still picture of the sky, the radar and the globe
 - 🖥️ **Fullscreen**: Set `fullscreen` to cover the entire viewport with `position: fixed`
 - 🎨 **Styles API**: Full Mantine Styles API support for all sub-components
 - 📦 **TypeScript**: Complete type safety with exported prop interfaces and factory types

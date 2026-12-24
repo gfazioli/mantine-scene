@@ -69,6 +69,24 @@ Use the `reducedMotion` prop to control behavior:
 - `'never'` — keeps animations regardless of user
   preference
 
+With the animations off, each layer does one of three
+things:
+
+- `Gradient`, `Glow`, `DotGrid`, `Mesh`, `Noise`,
+  `Aurora`, `Beams` and `Waves` stay as they are and
+  stop moving
+- `StarField`, `Radar` and `Globe` rest in a still
+  picture: a sky with stars of different brightness,
+  rings around their origin, a globe that turns only
+  while it is dragged
+- `Snow`, `Rain`, `Confetti`, `ShootingStar` and
+  `StarWarp` are nothing but movement, and are not
+  shown at all
+
+If a scene is only snow, put something still behind it,
+such as a `Scene.Gradient`: with the animations off,
+that is what your visitors see.
+
 ## Interactive
 
 Set `interactive` on the root `Scene` to enable mouse
@@ -233,13 +251,15 @@ theme color to overlay a color tint.
 
 ## StarField
 
-`Scene.StarField` renders a CSS-only star field
-using `box-shadow` on a single element per layer.
-Stars are positioned deterministically via a PRNG
-seeded with the `seed` prop.
+`Scene.StarField` scatters stars over the scene, with
+CSS and no canvas. Each star is an element of its own,
+up to 500 of them, so keep `count` as low as the look
+allows. The positions come from a PRNG seeded with the
+`seed` prop: the same seed draws the same sky, on the
+server too.
 
-Enable `twinkle` for a staggered opacity animation
-across three layers.
+`twinkle`, on by default, lets each star breathe at its
+own pace, around the seconds set by `duration`.
 
 [Open standalone view →](https://gfazioli.github.io/mantine-scene/components/star-field)
 
@@ -428,7 +448,7 @@ layers:
 
 ## Radar
 
-`Scene.Radar` emits concentric pulses from a configurable origin — the visual you reach for when the section's topic is **signal**, **connectivity**, **broadcast** or **radar sweep**. Set `shape='arc'` (default) for the Wi-Fi icon look, `shape='circle'` for a full ring. The opening of the arc is controlled by `arcDirection` (`up` / `down` / `left` / `right`). Each wave fades from `peakOpacity` to `0` as it travels from `origin` to `maxRadius`; multiple waves are emitted on a staggered cadence (`count` × `interval`).
+`Scene.Radar` emits concentric pulses from a configurable origin — the visual you reach for when the section's topic is **signal**, **connectivity**, **broadcast** or **radar sweep**. Set `shape='arc'` (default) for the Wi-Fi icon look, `shape='circle'` for a full ring. The opening of the arc is controlled by `arcDirection` (`up` / `down` / `left` / `right`). Each wave fades from `peakOpacity` to `0` as it grows from `origin` to `size`, the diameter it ends with; `count` waves are emitted one every `interval` seconds.
 
 <Demo data={demos.radarConfigurator} />
 
@@ -442,15 +462,7 @@ layers:
 
 `Scene.Globe` renders an interactive 3D globe powered by [cobe](https://github.com/shuding/cobe) (~10kB WebGL). Drag to rotate (when `interactive`), or let `autoRotate` spin it. Pass `markers` (`{ location: [lat, lng], size? }[]`) to plot points on the surface. Theme colours (`baseColor`, `glowColor`, `markerColor`) accept Mantine palette references and are converted to the RGB tuples cobe expects.
 
-> `cobe` is an **optional peer dependency** — install it explicitly only when you use `Scene.Globe`:
->
-> ```bash
-> yarn add cobe
-> # or
-> npm install cobe
-> ```
->
-> Without `cobe`, the component renders nothing and logs a dev-only warning instead of crashing.
+> `cobe` comes with the package, so there is nothing else to install. It is loaded only when a globe is on the page, and stays out of the bundle of the pages that have none. If it cannot be loaded, the canvas stays empty and the rest of the page works.
 
 > **About colours and alpha:** cobe's WebGL shader ignores the alpha channel of `baseColor` / `glowColor` / `markerColor`. To fade the atmospheric glow use `glowIntensity` (0..1); for the continents and markers, pass a darker palette shade (`'gray.3'` vs `'gray.7'`) or a darker CSS color instead of an `rgba(..., 0.5)`.
 >

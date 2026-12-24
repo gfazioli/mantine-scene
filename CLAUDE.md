@@ -1,7 +1,7 @@
 # CLAUDE.md
 
 ## Project
-`@gfazioli/mantine-scene` — A Mantine component that renders animated, canvas-based decorative backgrounds (aurora, star fields, snow, mesh gradients, and more) with 10 built-in sub-scenes and mouse-tracking support.
+`@gfazioli/mantine-scene` — A Mantine component that renders animated decorative backgrounds (aurora, star fields, snow, waves, a globe and more) from 16 sub-scenes, in CSS and SVG, with mouse tracking. Only `Scene.Globe` draws on a canvas.
 This repo (`mantine-scene`) was created from the **GitHub template** `mantine-base-component`, like every Mantine Extensions component repository. Shared files (Shell, Footer, scripts, configs) change in the template first and are propagated by hand to the component repos.
 
 ## Commands
@@ -33,29 +33,27 @@ Yarn workspaces monorepo with two workspaces: `package/` (npm package) and `docs
 - `Scene.context.ts` — React context providing mouse position (`SceneMousePosition`) to sub-scenes via `useSceneContext`.
 - `Scene.module.css` — CSS module with custom properties for all dynamic values.
 - `use-responsive-value.ts` — Custom hook (`useResponsiveValue`) for responsive prop values; exports `ResponsiveValue` type.
-- `prng.ts` — Deterministic pseudo-random number generator used by canvas-based sub-scenes for reproducible animations.
+- `prng.ts` — Deterministic pseudo-random number generator: the same `seed` places the same particles, on the server and in the browser.
 - `index.ts` — Public API barrel file exporting `Scene`, all prop types, context hook, and `ResponsiveValue`.
-- 10 sub-scene directories, each self-contained with its own component and styles:
-  - `SceneAurora/` — Animated aurora borealis effect
-  - `SceneDotGrid/` — Dot grid pattern background
-  - `SceneGlow/` — Glowing light effect
-  - `SceneGradient/` — Gradient background
-  - `SceneMesh/` — Mesh gradient with configurable stops (`SceneMeshStop`)
-  - `SceneNoise/` — Noise texture overlay
-  - `SceneShootingStar/` — Animated shooting stars
-  - `SceneSnow/` — Falling snow particles (canvas-based)
-  - `SceneStarField/` — Static star field (canvas-based)
-  - `SceneStarWarp/` — Warp-speed star animation (canvas-based)
+- 16 sub-scene directories, one component each; their styles are all in `Scene.module.css`:
+  - Still or drifting: `SceneGradient`, `SceneGlow`, `SceneDotGrid`, `SceneMesh`, `SceneNoise`, `SceneAurora`, `SceneBeams`
+  - `SceneWaves` — one SVG path per wave, back to front
+  - `SceneStarField`, `SceneRadar` — elements with a CSS animation each
+  - `SceneShootingStar`, `SceneSnow`, `SceneRain`, `SceneConfetti`, `SceneStarWarp` — moving elements, nothing at rest
+  - `SceneGlobe` — WebGL through `cobe`, a regular dependency fetched on demand by `load-cobe.ts`, with a `requestAnimationFrame` loop of its own
 
 ### Build Pipeline
 Rollup bundles to dual ESM/CJS with `'use client'` banner. CSS modules hashed with `hash-css-selector` (prefix `me`). TypeScript declarations via `rollup-plugin-dts`. CSS split into `styles.css` and `styles.layer.css`.
 
 ## Component Details
 - **Compound component pattern**: Sub-scenes are registered as static properties on `Scene` (e.g., `Scene.Aurora`, `Scene.Snow`, `Scene.StarWarp`). Each sub-scene is a standalone component that reads mouse position from `SceneProvider` context.
-- **Canvas-based rendering**: `SceneSnow`, `SceneStarField`, and `SceneStarWarp` use HTML5 Canvas with `requestAnimationFrame` loops. The PRNG (`prng.ts`) ensures deterministic particle placement for consistent rendering across mounts.
+- **Reduced motion**: the stylesheet turns every animation off, which leaves the layers that start from nothing empty. Each new layer needs an answer, in both still blocks of `Scene.module.css` (the media query for `auto`, and `always`): nothing to do, a still picture, or `display: none`. A layer driven by a script reads `reducedMotion` from the context, as `SceneGlobe` does. The story `ReducedMotion` shows all sixteen.
+- **Waves**: the back wave (index 0) reaches furthest from the edge and each one in front stops shorter, or the front ones hide the rest. With shades of one palette only the back one is translucent: stacked translucent shades cancel out on a dark background.
+- **StarField**: never add an `rng()` call per star, it would move every star of every existing `seed`.
+- **Tests with `jest.mock`**: esbuild-jest then runs Babel first, which drops the React import if only JSX uses it and rejects imported types in annotations. Use `React.createElement` there.
 - **Responsive hook**: `useResponsiveValue` allows any numeric prop to accept breakpoint-keyed objects (e.g., `{ base: 100, md: 200 }`), resolved at runtime via `ResponsiveValue<T>`.
 - **Mouse tracking**: The root `Scene` component tracks mouse position and exposes it via context so sub-scenes (like `SceneGlow` and `SceneAurora`) can react to cursor movement.
-- **Styles API names**: `root`, `gradient`, `dotGrid`, `glow`, `mesh`, `noise`, `shootingStar`, `starField`, `starWarp`, `snow`, `aurora`.
+- **Styles API names**: `root`, `gradient`, `dotGrid`, `glow`, `mesh`, `noise`, `shootingStar`, `starField`, `starWarp`, `snow`, `rain`, `confetti`, `aurora`, `waves`, `radar`, `beams`, `globe`, `globeCanvas`.
 
 ## Testing
 Jest with `jsdom`, `esbuild-jest` transform, CSS mocked via `identity-obj-proxy`. Tests use `@mantine-tests/core` render helper.
