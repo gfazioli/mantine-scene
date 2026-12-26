@@ -1,6 +1,7 @@
 import { Scene } from '@gfazioli/mantine-scene';
 import { Box } from '@mantine/core';
 import { MantineDemo } from '@mantinex/demo';
+import { sceneCode } from './scene-code';
 
 const code = `
 import { Scene } from '@gfazioli/mantine-scene';
@@ -9,7 +10,7 @@ import { Box } from '@mantine/core';
 function Demo() {
   return (
     <Box pos="relative" h={400} style={{ borderRadius: 'var(--mantine-radius-md)', overflow: 'hidden', background: 'var(--mantine-color-body)' }}>
-      <Scene lazy lazyThreshold={0.1}>
+      <Scene lazy lazyThreshold={0.1}{{scene}}>
         <Scene.StarWarp{{props}} />
       </Scene>
     </Box>
@@ -43,7 +44,7 @@ function Wrapper({ interactive, interactiveEasing, ...props }: any) {
 export const starWarpConfigurator: MantineDemo = {
   type: 'configurator',
   component: Wrapper,
-  code,
+  code: sceneCode(code),
   controls: [
     {
       type: 'number',

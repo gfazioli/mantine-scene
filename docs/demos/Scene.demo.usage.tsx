@@ -2,6 +2,7 @@ import { Scene } from '@gfazioli/mantine-scene';
 import { Box, Text } from '@mantine/core';
 import { MantineDemo } from '@mantinex/demo';
 import React from 'react';
+import { sceneCode } from './scene-code';
 
 const code = `
 import { Box, Text } from '@mantine/core';
@@ -10,7 +11,7 @@ import { Scene } from '@gfazioli/mantine-scene';
 function Demo() {
   return (
     <Box pos="relative" h={300} style={{ borderRadius: 'var(--mantine-radius-md)', overflow: 'hidden', background: 'var(--mantine-color-body)' }}>
-      <Scene lazy lazyThreshold={0.1}>
+      <Scene lazy lazyThreshold={0.1}{{scene}}>
         <Scene.Gradient from="violet" fromOpacity={0.15}{{props}} />
         <Scene.Glow color="violet" size={400} blur={120} opacity={0.3} top="20%" left="30%" />
         <Scene.DotGrid color="gray" opacity={0.3} spacing={24} />
@@ -66,7 +67,7 @@ function Wrapper({
 export const usage: MantineDemo = {
   type: 'configurator',
   component: Wrapper,
-  code,
+  code: sceneCode(code),
   controls: [
     {
       type: 'boolean',
