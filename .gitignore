@@ -155,3 +155,5 @@ POST.md
 # Claude Code (local settings and memory are personal, settings.json is shared)
 .claude/settings.local.json
 .claude/memory/
+docs/public/llms.txt
+docs/public/llms.json
