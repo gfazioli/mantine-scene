@@ -18,7 +18,7 @@ function Demo() {
 }
 `;
 
-function Wrapper({ top, left, driftX, driftY, interactive, interactiveEasing, ...props }: any) {
+function Wrapper({ interactive, interactiveEasing, ...props }: any) {
   return (
     <Box
       pos="relative"
@@ -35,13 +35,7 @@ function Wrapper({ top, left, driftX, driftY, interactive, interactiveEasing, ..
         interactive={interactive}
         interactiveEasing={interactiveEasing}
       >
-        <Scene.Glow
-          top={`${top}%`}
-          left={`${left}%`}
-          driftX={`${driftX}px`}
-          driftY={`${driftY}px`}
-          {...props}
-        />
+        <Scene.Glow {...props} />
       </Scene>
     </Box>
   );
@@ -86,22 +80,18 @@ export const glowConfigurator: MantineDemo = {
       max: 1,
     },
     {
-      type: 'number',
+      type: 'select',
       prop: 'top',
-      initialValue: 50,
-      libraryValue: 10,
-      step: 1,
-      min: 0,
-      max: 100,
+      data: ['0%', '10%', '25%', '50%', '75%', '90%', '100%'],
+      initialValue: '50%',
+      libraryValue: '10%',
     },
     {
-      type: 'number',
+      type: 'select',
       prop: 'left',
-      initialValue: 50,
-      libraryValue: 50,
-      step: 1,
-      min: 0,
-      max: 100,
+      data: ['0%', '10%', '25%', '50%', '75%', '90%', '100%'],
+      initialValue: '50%',
+      libraryValue: '50%',
     },
     {
       type: 'boolean',
@@ -139,22 +129,18 @@ export const glowConfigurator: MantineDemo = {
       max: 10,
     },
     {
-      type: 'number',
+      type: 'select',
       prop: 'driftX',
-      initialValue: 30,
-      libraryValue: 30,
-      step: 5,
-      min: 0,
-      max: 100,
+      data: ['0px', '10px', '20px', '30px', '60px', '100px'],
+      initialValue: '30px',
+      libraryValue: '30px',
     },
     {
-      type: 'number',
+      type: 'select',
       prop: 'driftY',
-      initialValue: 20,
-      libraryValue: 20,
-      step: 5,
-      min: 0,
-      max: 100,
+      data: ['0px', '10px', '20px', '30px', '60px', '100px'],
+      initialValue: '20px',
+      libraryValue: '20px',
     },
     {
       type: 'boolean',

@@ -17,7 +17,7 @@ function Demo() {
 }
 `;
 
-function Wrapper({ focalX, focalY, interactive, interactiveEasing, ...props }: any) {
+function Wrapper({ interactive, interactiveEasing, ...props }: any) {
   return (
     <Box
       pos="relative"
@@ -34,7 +34,7 @@ function Wrapper({ focalX, focalY, interactive, interactiveEasing, ...props }: a
         interactive={interactive}
         interactiveEasing={interactiveEasing}
       >
-        <Scene.StarWarp focalX={`${focalX}%`} focalY={`${focalY}%`} {...props} />
+        <Scene.StarWarp {...props} />
       </Scene>
     </Box>
   );
@@ -74,22 +74,18 @@ export const starWarpConfigurator: MantineDemo = {
       ],
     },
     {
-      type: 'number',
+      type: 'select',
       prop: 'focalX',
-      initialValue: 50,
-      libraryValue: 50,
-      step: 5,
-      min: 0,
-      max: 100,
+      data: ['0%', '10%', '25%', '50%', '75%', '90%', '100%'],
+      initialValue: '50%',
+      libraryValue: '50%',
     },
     {
-      type: 'number',
+      type: 'select',
       prop: 'focalY',
-      initialValue: 50,
-      libraryValue: 50,
-      step: 5,
-      min: 0,
-      max: 100,
+      data: ['0%', '10%', '25%', '50%', '75%', '90%', '100%'],
+      initialValue: '50%',
+      libraryValue: '50%',
     },
     {
       type: 'boolean',
