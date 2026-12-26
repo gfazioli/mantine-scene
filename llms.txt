@@ -1,0 +1,1243 @@
+# @gfazioli/mantine-scene
+
+> A composable decorative background component for React applications built with Mantine. Layer gradients, glow blobs, dot grids, mesh gradients, and noise textures to create rich atmospheric backgrounds.
+
+- Version: 2.3.0
+- Install: `npm install @gfazioli/mantine-scene`
+- Import: `import { Scene } from '@gfazioli/mantine-scene';`
+- Styles, required once at the root of the application, after `@mantine/core/styles.css`: `import '@gfazioli/mantine-scene/styles.css';`
+- Requires: @mantine/core >=9.0.0, @mantine/hooks >=9.0.0, react ^18.x || ^19.x, react-dom ^18.x || ^19.x
+- Documentation: https://gfazioli.github.io/mantine-scene/
+- Source: https://github.com/gfazioli/mantine-scene
+
+## Installation
+
+```bash
+npm install @gfazioli/mantine-scene
+```
+
+After installation import package styles at the root
+of your application:
+
+```tsx
+import '@gfazioli/mantine-scene/styles.css';
+```
+
+You can import styles within a layer `@layer mantine-scene`
+by importing `@gfazioli/mantine-scene/styles.layer.css`
+file.
+
+```tsx
+import '@gfazioli/mantine-scene/styles.layer.css';
+```
+
+## Usage
+
+`Scene` is a decorative background container that
+composes multiple visual layers: gradients, glow
+blobs, dot grids, mesh gradients, noise textures,
+star fields, shooting stars, snow, rain, confetti,
+auroras, parallax waves, Wi-Fi / radar pulses,
+sweeping beams, and even an interactive 3D globe.
+Place it behind your content to create rich,
+atmospheric backgrounds.
+
+The root element has `aria-hidden="true"` since
+it is purely decorative.
+
+### Fullscreen
+
+Set `fullscreen` to cover the entire viewport with
+`position: fixed`. The scene sits behind all content
+at `z-index: 0` by default (configurable via the
+`zIndex` prop).
+
+[See the fullscreen demo page →](https://gfazioli.github.io/mantine-scene/fullscreen)
+
+```tsx
+import { Box, Text } from '@mantine/core';
+import { Scene } from '@gfazioli/mantine-scene';
+
+function Demo() {
+  return (
+    <Box pos="relative" h={300} style={{ borderRadius: 'var(--mantine-radius-md)', overflow: 'hidden', background: 'var(--mantine-color-body)' }}>
+      <Scene lazy lazyThreshold={0.1}>
+        <Scene.Gradient from="violet" fromOpacity={0.15} />
+        <Scene.Glow color="violet" size={400} blur={120} opacity={0.3} top="20%" left="30%" />
+        <Scene.DotGrid color="gray" opacity={0.3} spacing={24} />
+        <Scene.Noise opacity={0.025} />
+      </Scene>
+      <Box pos="relative" style={{ zIndex: 1 }} p="xl">
+        <Text size="xl" fw={700} c="white">Decorative background</Text>
+        <Text c="dimmed" mt="sm">Scene renders behind your content</Text>
+      </Box>
+    </Box>
+  );
+}
+```
+
+## Video tutorial
+
+[Add an animated background to your page](https://www.youtube.com/watch?v=rDQ47epmyv4): Install Scene, put a fullscreen scene behind a sign-in page, bring your content back in front with pos, build a sunrise from a gradient, waves and a glow, put the layers in the right order, slow the waves down with speed, and give the sun a smaller size on phones.
+
+## Reduced Motion
+
+`Scene` respects `prefers-reduced-motion` by default.
+Use the `reducedMotion` prop to control behavior:
+
+- `'auto'` (default) — disables animations when the
+  user has enabled reduced motion in their OS settings
+- `'always'` — always disables all animations
+- `'never'` — keeps animations regardless of user
+  preference
+
+With the animations off, each layer does one of three
+things:
+
+- `Gradient`, `Glow`, `DotGrid`, `Mesh`, `Noise`,
+  `Aurora`, `Beams` and `Waves` stay as they are and
+  stop moving (with `interactive`, `Gradient` and `Glow`
+  still follow the pointer)
+- `StarField`, `Radar` and `Globe` rest in a still
+  picture: a sky with stars of different brightness,
+  rings around their origin, a globe that turns only
+  while it is dragged
+- `Snow`, `Rain`, `Confetti`, `ShootingStar` and
+  `StarWarp` are nothing but movement, and are not
+  shown at all
+
+If a scene is only snow, put something still behind it,
+such as a `Scene.Gradient`: with the animations off,
+that is what your visitors see.
+
+## Interactive
+
+Set `interactive` on the root `Scene` to enable mouse
+tracking. Sub-components that support it will react
+to the cursor position automatically:
+
+- **`Scene.StarWarp`** — focal point follows the mouse
+- **`Scene.Glow`** — blob position follows the mouse
+- **`Scene.Gradient`** — radial/conic gradient center
+  follows the mouse
+- **`Scene.Globe`** — when `followCursor` is set on the
+  globe, the sphere rotates toward the cursor position
+
+When the mouse leaves the scene, components fall back
+to their default position props.
+
+### onMousePosition callback
+
+When `interactive` is enabled, pass `onMousePosition`
+to receive every smoothed cursor update. The callback
+receives `{ x, y }` as percentages (0–100) relative
+to the scene container — useful for coordinating
+external UI elements with the scene's tracking.
+
+```tsx
+import { useState } from 'react';
+import { Scene } from '@gfazioli/mantine-scene';
+import { Box, Code, Group, Stack } from '@mantine/core';
+
+function Demo() {
+  const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
+
+  return (
+    <Stack gap="md">
+      <Group>
+        <Code>x: {pos ? pos.x.toFixed(1) : '—'}</Code>
+        <Code>y: {pos ? pos.y.toFixed(1) : '—'}</Code>
+      </Group>
+
+      <Box pos="relative" h={300} style={{ borderRadius: 'var(--mantine-radius-md)', overflow: 'hidden', background: 'var(--mantine-color-body)' }}>
+        <Scene interactive onMousePosition={setPos}>
+          <Scene.Gradient
+            type="radial"
+            colors={['rgba(0, 200, 255, 0.2) 0%', 'transparent 70%']}
+          />
+          <Scene.Glow color="cyan" size={300} blur={120} top="50%" left="50%" />
+        </Scene>
+      </Box>
+    </Stack>
+  );
+}
+```
+
+## Lazy mode
+
+Set `lazy` on the root `Scene` to pause all child
+animations and the internal mouse-tracking
+`requestAnimationFrame` loop when the scene leaves
+the viewport. Animations resume automatically when
+the scene re-enters.
+
+This uses `IntersectionObserver` under the hood and
+is opt-in (default `false`) to preserve backwards
+compatibility. Tune the visibility threshold via
+`lazyThreshold` (0–1).
+
+```tsx
+<Scene lazy lazyThreshold={0.1}>
+  <Scene.StarField count={120} />
+  <Scene.Glow color="violet" size={400} />
+</Scene>
+```
+
+When paused, the root receives a `data-paused`
+attribute and a CSS rule sets
+`animation-play-state: paused` on every child
+element — no React re-render or remount required.
+
+```tsx
+import { Scene } from '@gfazioli/mantine-scene';
+import { Box, Stack, Text } from '@mantine/core';
+
+function Demo() {
+  return (
+    <Stack gap="md">
+      <Text size="sm" c="dimmed">
+        Scroll the page — when this scene leaves the viewport,
+        all child animations and the mouse-tracking rAF loop pause.
+        They resume automatically when it re-enters.
+      </Text>
+
+      <Box pos="relative" h={300} style={{ borderRadius: 'var(--mantine-radius-md)', overflow: 'hidden', background: 'var(--mantine-color-body)' }}>
+        <Scene lazy>
+          <Scene.Gradient
+            type="radial"
+            colors={['rgba(120, 0, 255, 0.3) 0%', 'transparent 70%']}
+          />
+          <Scene.StarField count={120} twinkle />
+          <Scene.Glow color="violet" size={400} blur={140} top="50%" left="50%" />
+        </Scene>
+      </Box>
+    </Stack>
+  );
+}
+```
+
+## Responsive Props
+
+Some props accept Mantine's `StyleProp<T>` —
+either a static value or a breakpoint object
+(e.g. `{ base: 30, md: 100 }`). CSS-derivable values
+(sizes, spacings) are emitted as scoped CSS variables
+with `@media` queries via Mantine's `InlineStyles`,
+so they update with **zero React re-renders** on
+viewport changes — the same pattern used by Mantine
+core's `SimpleGrid`.
+
+Supported responsive props:
+
+- **`Scene.Glow`** — `size`, `blur` (CSS-driven, no re-render)
+- **`Scene.DotGrid`** — `spacing` (CSS-driven, no re-render)
+- **`Scene.StarField`** — `count` (resolved in JS — particles re-seed at breakpoints)
+- **`Scene.StarWarp`** — `count` (resolved in JS)
+- **`Scene.Snow`** — `count` (resolved in JS)
+- **`Scene.Rain`** — `count` (resolved in JS)
+- **`Scene.Confetti`** — `count` (resolved in JS)
+
+```tsx
+import { Scene } from '@gfazioli/mantine-scene';
+
+function Demo() {
+  return (
+    <Scene>
+      {/* Fewer stars on small screens for performance */}
+      <Scene.StarField count={{ base: 30, sm: 60, md: 100 }} />
+
+      {/* Smaller glow on mobile */}
+      <Scene.Glow
+        color="violet"
+        size={{ base: 200, md: 400 }}
+        blur={{ base: 60, md: 120 }}
+      />
+
+      {/* Tighter dot grid on small screens */}
+      <Scene.DotGrid color="gray" spacing={{ base: 16, md: 24 }} />
+
+      {/* Lighter rain on mobile */}
+      <Scene.Rain count={{ base: 40, md: 100 }} angle={15} />
+    </Scene>
+  );
+}
+```
+
+Plain number values continue to work as before —
+responsive objects are entirely opt-in. The legacy
+`ResponsiveValue<T>` type re-export remains for
+backwards compatibility but is now an alias for
+`StyleProp<T>` and is marked as deprecated.
+
+```tsx
+import { Badge, Box, Group, Text } from '@mantine/core';
+import { useMatches } from '@mantine/core';
+import { Scene } from '@gfazioli/mantine-scene';
+
+function Demo() {
+  const breakpoint = useMatches({
+    base: 'base',
+    xs: 'xs',
+    sm: 'sm',
+    md: 'md',
+    lg: 'lg',
+    xl: 'xl',
+  });
+
+  return (
+    <Box pos="relative" h={300} style={{ borderRadius: 'var(--mantine-radius-md)', overflow: 'hidden', background: 'var(--mantine-color-body)' }}>
+      <Scene>
+        <Scene.StarField
+          count={{ base: 20, sm: 50, md: 100 }}
+          twinkle
+          opacity={0.7}
+        />
+        <Scene.Glow
+          color="violet"
+          size={{ base: 150, sm: 250, md: 400 }}
+          blur={{ base: 40, sm: 80, md: 120 }}
+          opacity={0.4}
+          top="30%"
+          left="40%"
+        />
+        <Scene.DotGrid
+          color="gray"
+          spacing={{ base: 14, sm: 20, md: 28 }}
+          opacity={0.2}
+          fade="radial"
+        />
+        <Scene.Noise opacity={0.02} />
+      </Scene>
+      <Box pos="relative" style={{ zIndex: 1 }} p="xl">
+        <Group>
+          <Text size="lg" fw={700} c="white">Responsive props</Text>
+          <Badge variant="filled" color="violet" size="lg">{breakpoint}</Badge>
+        </Group>
+        <Text c="dimmed" mt="xs" size="sm">
+          Resize the browser to see stars, glow, and dot spacing adapt
+        </Text>
+      </Box>
+    </Box>
+  );
+}
+```
+
+## Gradient
+
+`Scene.Gradient` supports three types: `radial`
+(default), `linear`, and `conic`. Use `from` and
+`to` with Mantine theme colors, or pass raw CSS
+color stops via `colors`.
+
+Set `animate` to enable `rotate` (hue-rotate) or
+`pulse` (opacity oscillation) animations.
+
+```tsx
+import { Scene } from '@gfazioli/mantine-scene';
+import { Box } from '@mantine/core';
+
+function Demo() {
+  return (
+    <Box pos="relative" h={300} style={{ borderRadius: 'var(--mantine-radius-md)', overflow: 'hidden', background: 'var(--mantine-color-body)' }}>
+      <Scene lazy lazyThreshold={0.1}>
+        <Scene.Gradient from="violet" to="pink" />
+      </Scene>
+    </Box>
+  );
+}
+```
+
+## Glow
+
+`Scene.Glow` renders animated floating blobs.
+Each blob can be positioned, sized, and animated
+independently. Disable animation with
+`animate={false}`.
+
+Choose between animation types: `float` (default),
+`pulse` (scale oscillation), and `breathe` (opacity
+oscillation). Use `delay` to stagger multiple blobs.
+
+```tsx
+import { Scene } from '@gfazioli/mantine-scene';
+import { Box } from '@mantine/core';
+
+function Demo() {
+  return (
+    <Box pos="relative" h={350} style={{ borderRadius: 'var(--mantine-radius-md)', overflow: 'hidden', background: 'var(--mantine-color-body)' }}>
+      <Scene lazy lazyThreshold={0.1}>
+        <Scene.Glow top="50%" />
+      </Scene>
+    </Box>
+  );
+}
+```
+
+## DotGrid
+
+`Scene.DotGrid` creates a repeating dot pattern.
+Enable `stagger` for a honeycomb-like layout.
+Use `fade` to mask the edges (`radial`, `top`,
+`bottom`, or `edges`).
+
+```tsx
+import { Scene } from '@gfazioli/mantine-scene';
+import { Box } from '@mantine/core';
+
+function Demo() {
+  return (
+    <Box pos="relative" h={300} style={{ borderRadius: 'var(--mantine-radius-md)', overflow: 'hidden', background: 'var(--mantine-color-body)' }}>
+      <Scene lazy lazyThreshold={0.1}>
+        <Scene.DotGrid />
+      </Scene>
+    </Box>
+  );
+}
+```
+
+## Mesh
+
+`Scene.Mesh` overlays multiple radial gradients
+to simulate a mesh gradient effect. Define color
+stops with position and spread.
+
+Set `animate` to enable a hue-rotate shift. Use
+`blend` to change the CSS `mix-blend-mode`.
+
+```tsx
+import { Scene } from '@gfazioli/mantine-scene';
+import { Box } from '@mantine/core';
+
+function Demo() {
+  return (
+    <Box pos="relative" h={300} style={{ borderRadius: 'var(--mantine-radius-md)', overflow: 'hidden', background: 'var(--mantine-color-body)' }}>
+      <Scene lazy lazyThreshold={0.1}>
+        <Scene.Mesh
+          stops={[
+            { color: 'violet', position: '20% 20%', spread: 50 },
+            { color: 'pink', position: '80% 30%', spread: 45 },
+            { color: 'blue', position: '50% 80%', spread: 55 },
+          ]}
+        />
+      </Scene>
+    </Box>
+  );
+}
+```
+
+## Noise
+
+`Scene.Noise` adds a film grain texture via an
+inline SVG filter. Control the noise with `seed`,
+`type`, and `octaves`. Use `tint` with a Mantine
+theme color to overlay a color tint.
+
+```tsx
+import { Scene } from '@gfazioli/mantine-scene';
+import { Box } from '@mantine/core';
+
+function Demo() {
+  return (
+    <Box pos="relative" h={300} style={{ borderRadius: 'var(--mantine-radius-md)', overflow: 'hidden', background: 'var(--mantine-color-body)' }}>
+      <Scene lazy lazyThreshold={0.1}>
+        <Scene.Noise opacity={0.15} tint="" />
+      </Scene>
+    </Box>
+  );
+}
+```
+
+## StarField
+
+`Scene.StarField` scatters stars over the scene, with
+CSS and no canvas. Each star is an element of its own,
+up to 500 of them, so keep `count` as low as the look
+allows. The positions come from a PRNG seeded with the
+`seed` prop: the same seed draws the same sky, on the
+server too.
+
+`twinkle`, on by default, lets each star breathe at its
+own pace, around the seconds set by `duration`.
+
+[Open standalone view →](https://gfazioli.github.io/mantine-scene/components/star-field)
+
+```tsx
+import { Scene } from '@gfazioli/mantine-scene';
+import { Box } from '@mantine/core';
+
+function Demo() {
+  return (
+    <Box pos="relative" h={300} style={{ borderRadius: 'var(--mantine-radius-md)', overflow: 'hidden', background: 'var(--mantine-color-body)' }}>
+      <Scene lazy lazyThreshold={0.1}>
+        <Scene.StarField color="blue" />
+      </Scene>
+    </Box>
+  );
+}
+```
+
+## StarWarp
+
+`Scene.StarWarp` creates a classic hyperspace / warp
+speed effect where stars radiate from a configurable
+focal point. Stars scale up as they move outward,
+simulating depth and perspective.
+
+Use `direction` to choose between flying away (`out`)
+or approaching (`in`). Move the focal point with
+`focalX` / `focalY` to shift the vanishing point.
+Enable `trail` for elongated streaks.
+
+[Open standalone view →](https://gfazioli.github.io/mantine-scene/components/star-warp)
+
+```tsx
+import { Scene } from '@gfazioli/mantine-scene';
+import { Box } from '@mantine/core';
+
+function Demo() {
+  return (
+    <Box pos="relative" h={400} style={{ borderRadius: 'var(--mantine-radius-md)', overflow: 'hidden', background: 'var(--mantine-color-body)' }}>
+      <Scene lazy lazyThreshold={0.1}>
+        <Scene.StarWarp color="blue" />
+      </Scene>
+    </Box>
+  );
+}
+```
+
+## ShootingStar
+
+`Scene.ShootingStar` creates streaks of light that
+traverse the scene at a configurable `angle`. Each
+trail has a gradient from transparent to the chosen
+`color`.
+
+Control `count` (number of lanes), `trailLength`,
+`speed`, and `minInterval`/`maxInterval` between
+appearances.
+
+```tsx
+import { Scene } from '@gfazioli/mantine-scene';
+import { Box } from '@mantine/core';
+
+function Demo() {
+  return (
+    <Box pos="relative" h={300} style={{ borderRadius: 'var(--mantine-radius-md)', overflow: 'hidden', background: 'var(--mantine-color-body)' }}>
+      <Scene lazy lazyThreshold={0.1}>
+        <Scene.ShootingStar count={50} color="blue" angle={150} minInterval={1} maxInterval={3} />
+      </Scene>
+    </Box>
+  );
+}
+```
+
+## Snow
+
+`Scene.Snow` renders falling snowflakes with
+horizontal drift. Each flake has a randomized size,
+speed, and position (deterministic via `seed`).
+
+Use `wind` (-1 to 1) to bias the drift direction
+and `speed` as a multiplier on fall duration.
+
+```tsx
+import { Scene } from '@gfazioli/mantine-scene';
+import { Box } from '@mantine/core';
+
+function Demo() {
+  return (
+    <Box pos="relative" h={300} style={{ borderRadius: 'var(--mantine-radius-md)', overflow: 'hidden', background: 'var(--mantine-color-body)' }}>
+      <Scene lazy lazyThreshold={0.1}>
+        <Scene.Snow color="blue" />
+      </Scene>
+    </Box>
+  );
+}
+```
+
+## Rain
+
+`Scene.Rain` renders falling raindrops as angled
+streaks. Customize `count`, `color`, streak `angle`
+(degrees), `thickness`, and `speed`. Min/max
+streak `length` are randomized per drop.
+
+Enable `splash` to render expanding splash rings at
+the bottom edge. Tune the effect with `splashCount`,
+`splashSize` (base diameter), `splashOpacity`, and
+`splashThickness` (ring width). `splashColor`
+overrides the default (which mirrors `color`).
+
+For a thunderstorm effect, combine `Scene.Rain` with
+a bright `Scene.Glow` to simulate a lightning flash.
+
+```tsx
+import { Scene } from '@gfazioli/mantine-scene';
+import { Box } from '@mantine/core';
+
+function Demo() {
+  return (
+    <Box pos="relative" h={300} style={{ borderRadius: 'var(--mantine-radius-md)', overflow: 'hidden', background: 'var(--mantine-color-body)' }}>
+      <Scene lazy lazyThreshold={0.1}>
+        <Scene.Rain count={80} />
+      </Scene>
+    </Box>
+  );
+}
+```
+
+## Confetti
+
+`Scene.Confetti` renders multi-colored falling
+confetti pieces with rotation and horizontal flutter.
+Each piece picks one shape from `shapes`
+(`'rectangle'`, `'circle'`, or `'triangle'`) and one
+color from the `colors` palette (Mantine theme
+colors).
+
+Tune `count`, `duration`, `flutter` (sway range in
+px), and the size range with `minSize`/`maxSize`.
+
+[Open standalone view →](https://gfazioli.github.io/mantine-scene/components/confetti)
+
+### Origin: top vs bottom
+
+Set `origin="bottom"` to flip the animation into a
+"confetti cannon" — pieces shoot upward in a
+parabolic arc, peak at `rise` pixels above the bottom
+edge, then fall back down. Pair it with `burst` for a
+celebratory one-shot blast triggered from a button.
+
+```tsx
+<Scene>
+  <Scene.Confetti
+    origin="bottom"
+    rise={400}
+    burst
+    count={120}
+    shapes={['rectangle', 'triangle']}
+  />
+</Scene>
+```
+
+### Continuous mode
+
+By default `Scene.Confetti` loops continuously,
+emitting pieces in an infinite stream. Use the
+configurator below to tune `count`, sizes, `flutter`,
+and timing.
+
+```tsx
+import { Scene } from '@gfazioli/mantine-scene';
+import { Box } from '@mantine/core';
+
+function Demo() {
+  return (
+    <Box pos="relative" h={300} style={{ borderRadius: 'var(--mantine-radius-md)', overflow: 'hidden', background: 'var(--mantine-color-body)' }}>
+      <Scene lazy lazyThreshold={0.1}>
+        <Scene.Confetti />
+      </Scene>
+    </Box>
+  );
+}
+```
+
+### Burst mode with onComplete
+
+Set `burst` to run a single one-shot animation
+instead of looping. Combine it with a React `key` to
+retrigger the burst on demand — the `onComplete`
+callback fires once the last piece has settled.
+
+```tsx
+<Scene>
+  <Scene.Confetti
+    key={trigger}
+    count={120}
+    burst
+    duration={3.5}
+    onComplete={() => console.log('settled')}
+  />
+</Scene>
+```
+
+```tsx
+import { useState } from 'react';
+import { Scene } from '@gfazioli/mantine-scene';
+import { Box, Button, Group, Stack, Text } from '@mantine/core';
+
+function Demo() {
+  const [bursts, setBursts] = useState(0);
+  const [completed, setCompleted] = useState(0);
+
+  return (
+    <Stack>
+      <Group justify="space-between">
+        <Group gap="xs">
+          <Text size="sm">Triggered: {bursts}</Text>
+          <Text size="sm">Completed: {completed}</Text>
+        </Group>
+        <Button onClick={() => setBursts((n) => n + 1)}>Trigger burst</Button>
+      </Group>
+
+      <Box pos="relative" h={280} style={{ borderRadius: 'var(--mantine-radius-md)', overflow: 'hidden', background: 'var(--mantine-color-body)' }}>
+        <Scene lazy lazyThreshold={0.1}>
+          {bursts > 0 && (
+            <Scene.Confetti
+              key={bursts}
+              count={120}
+              burst
+              origin="bottom"
+              rise={400}
+              duration={3.5}
+              shapes={['rectangle', 'triangle', 'circle']}
+              onComplete={() => setCompleted((n) => n + 1)}
+            />
+          )}
+        </Scene>
+      </Box>
+    </Stack>
+  );
+}
+```
+
+## Aurora
+
+`Scene.Aurora` creates shimmering aurora borealis
+bands. Each band is a blurred, colored rectangle
+with a wave animation.
+
+Customize `colors` (Mantine theme colors), `bands`
+count, `position` (top/center/bottom), `blur`,
+and `opacity`.
+
+```tsx
+import { Scene } from '@gfazioli/mantine-scene';
+import { Box } from '@mantine/core';
+
+function Demo() {
+  return (
+    <Box pos="relative" h={300} style={{ borderRadius: 'var(--mantine-radius-md)', overflow: 'hidden', background: 'var(--mantine-color-body)' }}>
+      <Scene lazy lazyThreshold={0.1}>
+        <Scene.Aurora />
+      </Scene>
+    </Box>
+  );
+}
+```
+
+## Waves
+
+`Scene.Waves` renders a stack of parallax SVG wave
+layers that pan horizontally for a soothing,
+ocean-like background. Each layer's path is generated
+deterministically from the `seed` and tiles seamlessly
+under a `translateX(-50%)` CSS animation — no
+`requestAnimationFrame`, no canvas, no React
+re-renders during the animation.
+
+Pass a single Mantine theme color to derive shades
+across layers automatically (back layers use lighter
+shades, front layers darker), or an explicit array
+to map a specific color per layer. Use `position`
+(`'top'` / `'bottom'`) to anchor the waves to either
+edge.
+
+Use `direction` (`'left'` / `'right'`) to flip the
+horizontal pan, and `parallax` to control the speed
+differential between foreground and background
+layers:
+
+- `parallax={0}` flattens parallax — all layers move
+  at the same speed
+- `parallax={1}` (default) is the standard depth effect
+- `parallax={2}` exaggerates the differential
+- Negative values invert the parallax (background
+  layers faster than foreground), creating a dreamy
+  reverse-depth feel
+
+```tsx
+<Scene>
+  <Scene.Waves
+    count={4}
+    colors="violet"
+    amplitude={50}
+    wavelength={520}
+    height={300}
+    direction="right"
+    parallax={1.5}
+    position="bottom"
+  />
+</Scene>
+```
+
+```tsx
+import { Scene } from '@gfazioli/mantine-scene';
+import { Box } from '@mantine/core';
+
+function Demo() {
+  return (
+    <Box pos="relative" h={300} style={{ borderRadius: 'var(--mantine-radius-md)', overflow: 'hidden', background: 'var(--mantine-color-body)' }}>
+      <Scene lazy lazyThreshold={0.1}>
+        <Scene.Waves height={200} />
+      </Scene>
+    </Box>
+  );
+}
+```
+
+## Radar
+
+`Scene.Radar` emits concentric pulses from a configurable origin — the visual you reach for when the section's topic is **signal**, **connectivity**, **broadcast** or **radar sweep**. Set `shape='arc'` (default) for the Wi-Fi icon look, `shape='circle'` for a full ring. The opening of the arc is controlled by `arcDirection` (`up` / `down` / `left` / `right`). Each wave fades from `peakOpacity` to `0` as it grows from `origin` to `size`, the diameter it ends with; `count` waves are emitted one every `interval` seconds.
+
+```tsx
+import { Scene } from '@gfazioli/mantine-scene';
+import { Box } from '@mantine/core';
+
+function Demo() {
+  return (
+    <Box pos="relative" h={400} style={{ borderRadius: 'var(--mantine-radius-md)', overflow: 'hidden', background: 'var(--mantine-color-dark-9)' }}>
+      <Scene lazy lazyThreshold={0.1}>
+        <Scene.Radar color="orange" peakOpacity={0.6} />
+      </Scene>
+    </Box>
+  );
+}
+```
+
+## Beams
+
+`Scene.Beams` paints sweeping light columns (or rows, with `direction='horizontal'`) — the "search-light" pattern from Magic UI landings. Colours cycle through the `colors` prop, each beam blurred for soft edges. Width, blur amount and sweep duration are independent so you can tune the look from subtle ambient to dramatic cinematic.
+
+```tsx
+import { Scene } from '@gfazioli/mantine-scene';
+import { Box } from '@mantine/core';
+
+function Demo() {
+  return (
+    <Box pos="relative" h={400} style={{ borderRadius: 'var(--mantine-radius-md)', overflow: 'hidden', background: 'var(--mantine-color-dark-9)' }}>
+      <Scene lazy lazyThreshold={0.1}>
+        <Scene.Beams />
+      </Scene>
+    </Box>
+  );
+}
+```
+
+## Globe
+
+`Scene.Globe` renders an interactive 3D globe powered by [cobe](https://github.com/shuding/cobe) (~10kB WebGL). Drag to rotate (when `interactive`), or let `autoRotate` spin it. Pass `markers` (`{ location: [lat, lng], size? }[]`) to plot points on the surface. Theme colours (`baseColor`, `glowColor`, `markerColor`) accept Mantine palette references and are converted to the RGB tuples cobe expects.
+
+> `cobe` comes with the package, so there is nothing else to install. It is loaded only when a globe is on the page, and stays out of the bundle of the pages that have none. If it cannot be loaded, the canvas stays empty and the rest of the page works.
+
+> **About colours and alpha:** cobe's WebGL shader ignores the alpha channel of `baseColor` / `glowColor` / `markerColor`. To fade the atmospheric glow use `glowIntensity` (0..1); for the continents and markers, pass a darker palette shade (`'gray.3'` vs `'gray.7'`) or a darker CSS color instead of an `rgba(..., 0.5)`.
+>
+> **About continent detail:** the planet is rendered as **dots** (cobe's Fibonacci-sphere sampling). Increase `mapSamples` (up to ~32000) for a denser, more "filled" look — above that, cobe's shader starts producing sampling artifacts.
+
+[Open standalone view →](https://gfazioli.github.io/mantine-scene/components/globe)
+
+```tsx
+import { Scene } from '@gfazioli/mantine-scene';
+import { Box } from '@mantine/core';
+
+function Demo() {
+  return (
+    <Box pos="relative" h={500} style={{ borderRadius: 'var(--mantine-radius-md)', overflow: 'hidden', background: 'var(--mantine-color-dark-9)' }}>
+      <Scene lazy lazyThreshold={0.1}>
+        <Scene.Globe size={350} baseColor="gray" mapSamples={8000} glowColor="blue" />
+      </Scene>
+    </Box>
+  );
+}
+```
+
+### Markers
+
+Pass an array of `{ location: [lat, lng], size?, color? }` to pin points on the surface. Mantine palette colours can be overridden per-marker for category encoding.
+
+```tsx
+import { Scene } from '@gfazioli/mantine-scene';
+import { Box } from '@mantine/core';
+
+const cities = [
+  { location: [41.9028, 12.4964] as [number, number], size: 0.08 },   // Rome
+  { location: [40.7128, -74.006] as [number, number], size: 0.08 },   // New York
+  { location: [35.6762, 139.6503] as [number, number], size: 0.08 },  // Tokyo
+  { location: [37.7595, -122.4367] as [number, number], size: 0.08 }, // San Francisco
+  { location: [-33.8688, 151.2093] as [number, number], size: 0.08 }, // Sydney
+  { location: [51.5074, -0.1278] as [number, number], size: 0.08 },   // London
+];
+
+function Demo() {
+  return (
+    <Box pos="relative" h={500} style={{ borderRadius: 'var(--mantine-radius-md)', overflow: 'hidden', background: 'var(--mantine-color-dark-9)' }}>
+      <Scene lazy lazyThreshold={0.1}>
+        <Scene.Globe
+          size={400}
+          markers={cities}
+          markerColor="orange.5"
+          baseColor="gray.7"
+          glowColor="blue.5"
+        />
+      </Scene>
+    </Box>
+  );
+}
+```
+
+### Arcs (flight paths)
+
+`arcs={[{ from: [lat, lng], to: [lat, lng], color? }]}` draws curved 3D paths between two locations — the canonical "network topology" / "flight map" pattern. `arcHeight`, `arcWidth` and `arcColor` tune the look globally; each arc can override `color` individually.
+
+```tsx
+import { Scene } from '@gfazioli/mantine-scene';
+import { Box } from '@mantine/core';
+
+// Flight network — every city is both a marker and the endpoint of arcs.
+const ROM: [number, number] = [41.9028, 12.4964];
+const NYC: [number, number] = [40.7128, -74.006];
+const TYO: [number, number] = [35.6762, 139.6503];
+const SFO: [number, number] = [37.7595, -122.4367];
+const SYD: [number, number] = [-33.8688, 151.2093];
+const LHR: [number, number] = [51.5074, -0.1278];
+
+function Demo() {
+  return (
+    <Box pos="relative" h={500} style={{ borderRadius: 'var(--mantine-radius-md)', overflow: 'hidden', background: 'var(--mantine-color-dark-9)' }}>
+      <Scene lazy lazyThreshold={0.1}>
+        <Scene.Globe
+          size={400}
+          markers={[ROM, NYC, TYO, SFO, SYD, LHR].map((location) => ({ location, size: 0.06 }))}
+          arcs={[
+            { from: ROM, to: NYC },
+            { from: NYC, to: SFO },
+            { from: SFO, to: TYO },
+            { from: TYO, to: SYD },
+            { from: LHR, to: ROM },
+            { from: LHR, to: NYC },
+          ]}
+          arcColor="cyan.4"
+          arcHeight={0.35}
+          arcWidth={0.6}
+          markerColor="orange.5"
+        />
+      </Scene>
+    </Box>
+  );
+}
+```
+
+## Combined
+
+All sub-components can be composed freely.
+Layer order follows DOM order.
+
+```tsx
+import { Box, Text } from '@mantine/core';
+import { Scene } from '@gfazioli/mantine-scene';
+
+function Demo() {
+  return (
+    <Box pos="relative" h={400} style={{ borderRadius: 'var(--mantine-radius-md)', overflow: 'hidden', background: 'var(--mantine-color-body)' }}>
+      <Scene lazy lazyThreshold={0.1}>
+        <Scene.StarField count={80} twinkle duration={4} opacity={0.6} />
+        <Scene.Gradient from="violet" fromOpacity={0.12} />
+        <Scene.DotGrid color="gray" opacity={0.15} spacing={28} fade="edges" />
+        <Scene.Mesh
+          stops={[
+            { color: 'blue', position: '15% 20%', spread: 45 },
+            { color: 'teal', position: '85% 40%', spread: 40 },
+            { color: 'violet', position: '50% 80%', spread: 50 },
+          ]}
+          opacity={0.3}
+        />
+        <Scene.Glow color="blue" size={500} opacity={0.2} top="20%" left="30%" duration={10} />
+        <Scene.Glow color="teal" size={400} opacity={0.15} top="60%" left="70%" duration={14} />
+        <Scene.ShootingStar count={2} opacity={0.4} />
+        <Scene.Noise opacity={0.03} />
+      </Scene>
+      <Box pos="relative" style={{ zIndex: 1 }} p="xl">
+        <Text size="xl" fw={700} c="white">All effects combined</Text>
+        <Text c="dimmed" mt="sm">StarField + Gradient + DotGrid + Mesh + Glow + ShootingStar + Noise</Text>
+      </Box>
+    </Box>
+  );
+}
+```
+
+## Props
+
+### Scene props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `children` | `React.ReactNode` | - | Scene content (compound sub-components: Scene.Gradient, Scene.Glow, etc.) |
+| `fullscreen` | `boolean` | `false` | Whether the scene covers the full viewport (fixed position) or acts as a contained box |
+| `interactive` | `boolean` | `false` | Enable mouse tracking — sub-components can react to the cursor position |
+| `interactiveEasing` | `number` | `0.12` | Easing factor for interactive mouse tracking (0 to 1). Lower values result in slower, smoother following. Set to 1 for instant tracking (no easing). |
+| `lazy` | `boolean` | `false` | Pause all child animations (and mouse-tracking rAF loop) when the scene is outside the viewport. Uses `IntersectionObserver`. Resumes automatically when the scene re-enters the viewport. |
+| `lazyThreshold` | `number` | `0` | Threshold (0-1) used by `IntersectionObserver` when `lazy` is true. A value of 0 pauses as soon as the scene leaves the viewport; higher values require more of the scene to be visible before resuming. |
+| `onMousePosition` | `(position: SceneMousePosition) => void` | - | Called on every smoothed mouse-position update when `interactive` is true. Receives `{ x, y }` as percentages (0-100) relative to the scene container. Useful for coordinating external UI with the scene's tracking. |
+| `reducedMotion` | `"auto" \| "always" \| "never"` | `'auto'` | Controls animation behavior for prefers-reduced-motion: 'auto' respects system preference, 'always' disables all animations, 'never' keeps animations regardless |
+| `zIndex` | `number` | `0` | z-index when fullscreen is true |
+
+### SceneGradient props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `angle` | `number` | `180` | Angle for linear gradient in degrees |
+| `animate` | `boolean` | `false` | Enable animation |
+| `animationType` | `"rotate" \| "pulse"` | `rotate` | Animation type |
+| `colors` | `string[]` | - | CSS color stops, e.g. ['rgba(120,0,255,0.15) 0%', 'transparent 70%'] |
+| `duration` | `number` | `20` | Animation duration in seconds |
+| `from` | `MantineColor` | `undefined` | Start color — Mantine theme color (alternative to colors) |
+| `fromOpacity` | `number` | `0.15` | Opacity of the start color (0-1) |
+| `position` | `string` | `center top` | Position for radial/conic gradient (e.g. 'center top', '50% 30%') |
+| `pulseMinOpacity` | `number` | `0.3` | Minimum opacity for pulse animation (0-1) |
+| `to` | `MantineColor` | `transparent` | End color — Mantine theme color (alternative to colors) |
+| `toOpacity` | `number` | `0` | Opacity of the end color (0-1) |
+| `type` | `"radial" \| "linear" \| "conic"` | `radial` | Gradient type |
+
+### SceneGlow props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `animate` | `boolean` | `true` | Enable floating animation |
+| `animationType` | `"pulse" \| "float" \| "breathe"` | `float` | Animation type variant |
+| `blur` | `StyleProp<number>` | `120` | Blur radius in px — accepts a responsive object like `{ base: 60, md: 120 }` |
+| `color` | `MantineColor` | `violet` | Color of the glow blob — supports Mantine theme colors |
+| `delay` | `number` | `0` | Animation delay in seconds |
+| `driftX` | `string` | `30px` | Horizontal drift distance (CSS value) |
+| `driftY` | `string` | `20px` | Vertical drift distance (CSS value) |
+| `duration` | `number` | `8` | Animation duration in seconds |
+| `shade` | `number` | `undefined` | Mantine color shade (0-9) |
+| `size` | `StyleProp<number>` | `400` | Size of the blob in px — accepts a responsive object like `{ base: 200, md: 400 }` |
+
+### SceneDotGrid props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `animate` | `boolean` | `false` | Enable twinkle animation |
+| `color` | `MantineColor` | `gray` | Dot color — supports Mantine theme colors |
+| `dotSize` | `number` | `1` | Dot radius in px |
+| `duration` | `number` | `4` | Animation duration in seconds |
+| `fade` | `"none" \| "bottom" \| "top" \| "radial" \| "edges"` | `none` | Fade mask at edges |
+| `shade` | `number` | `undefined` | Mantine color shade (0-9) |
+| `spacing` | `StyleProp<number>` | `24` | Spacing between dots in px — accepts a responsive object like `{ base: 16, md: 24 }` |
+| `stagger` | `boolean` | `false` | Stagger alternate rows by half the spacing |
+
+### SceneMesh props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `animate` | `boolean` | `false` | Enable animated hue-rotate shift |
+| `blend` | `MixBlendMode` | `normal` | CSS mix-blend-mode |
+| `duration` | `number` | `15` | Animation duration in seconds |
+| `stops` | `SceneMeshStop[]` | `[ { color: 'violet', position: '20% 20%', spread: 50 }, { color: 'pink', position: '80% 30%', spread: 45 }, { color: 'blue', position: '50% 80%', spread: 55 }, ]` | Array of color stops for the mesh |
+
+### SceneNoise props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `grain` | `number` | `0.65` | Grain size — base frequency for the noise (smaller = finer) |
+| `octaves` | `number` | `4` | Number of octaves for the noise |
+| `seed` | `number` | `0` | Seed for feTurbulence |
+| `tint` | `MantineColor` | `undefined` | Tint color overlay — supports Mantine theme colors |
+| `tintOpacity` | `number` | `0.5` | Opacity of the tint overlay (0-1) |
+| `type` | `"fractalNoise" \| "turbulence"` | `fractalNoise` | Type of SVG noise |
+
+### SceneStarField props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `color` | `MantineColor` | `white` | Star color — supports Mantine theme colors |
+| `count` | `StyleProp<number>` | `100` | Number of stars — accepts a responsive object like `{ base: 50, md: 100 }` |
+| `density` | `number` | `1` | Density multiplier on `count` (0..1) — useful for responsive thinning without changing `count`. |
+| `duration` | `number` | `3` | Central twinkle animation duration in seconds. When `minDuration`/`maxDuration` are not provided, the per-star duration is randomized in `[duration * 0.5, duration * 1.5]` so every star breathes at its own pace. |
+| `maxDuration` | `number` | - | Maximum per-star twinkle duration in seconds. Overrides the value derived from `duration`. |
+| `maxSize` | `number` | `3` | Maximum star size in px |
+| `minDuration` | `number` | - | Minimum per-star twinkle duration in seconds. Overrides the value derived from `duration`. |
+| `minSize` | `number` | `1` | Minimum star size in px |
+| `seed` | `number` | `42` | PRNG seed for deterministic star positions |
+| `twinkle` | `boolean` | `true` | Enable twinkle animation |
+
+### SceneShootingStar props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `angle` | `number` | `215` | Angle of the shooting star trajectory in degrees |
+| `color` | `MantineColor` | `white` | Trail color — supports Mantine theme colors |
+| `count` | `number` | `3` | Number of shooting star lanes |
+| `maxInterval` | `number` | `8` | Maximum interval between shooting stars in seconds |
+| `minInterval` | `number` | `3` | Minimum interval between shooting stars in seconds |
+| `seed` | `number` | `42` | PRNG seed for deterministic trail positions |
+| `speed` | `number` | `1` | Speed — animation duration in seconds |
+| `trailLength` | `number` | `80` | Trail length in px |
+
+### SceneSnow props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `color` | `MantineColor` | `white` | Snowflake color — supports Mantine theme colors |
+| `count` | `StyleProp<number>` | `50` | Number of snowflakes (recommended max ~80) — accepts a responsive object like `{ base: 25, md: 50 }` |
+| `drift` | `number` | `30` | Horizontal drift in px |
+| `maxSize` | `number` | `6` | Maximum snowflake size in px |
+| `minSize` | `number` | `2` | Minimum snowflake size in px |
+| `seed` | `number` | `42` | PRNG seed for deterministic flake positions |
+| `speed` | `number` | `1` | Speed factor (multiplier on duration) |
+| `wind` | `number` | `0` | Wind direction (-1 to 1): -1 = left, 0 = none, 1 = right |
+
+### SceneRain props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `angle` | `number` | `15` | Streak tilt in degrees (0 = vertical, positive leans right, negative leans left) |
+| `color` | `MantineColor` | `blue` | Raindrop color — supports Mantine theme colors |
+| `count` | `StyleProp<number>` | `60` | Number of raindrops (recommended max ~150) — accepts a responsive object like `{ base: 40, md: 80 }` |
+| `maxLength` | `number` | `18` | Maximum streak length in px |
+| `minLength` | `number` | `8` | Minimum streak length in px |
+| `seed` | `number` | `42` | PRNG seed for deterministic raindrop positions |
+| `shade` | `number` | `undefined` | Mantine color shade (0-9) |
+| `speed` | `number` | `1` | Speed factor (multiplier on duration — higher = faster) |
+| `splash` | `boolean` | `false` | Render splash droplets at the bottom edge |
+| `splashColor` | `MantineColor` | - | Splash color (defaults to the same as `color`) |
+| `splashCount` | `number` | `20` | Number of splash droplets when `splash` is true |
+| `splashOpacity` | `number` | `0.7` | Splash droplet opacity (0-1). Higher values produce a more visible, dramatic splash. |
+| `splashSize` | `number` | `8` | Base splash droplet size in px (the actual size is randomized between ~50% and 150% of this value). |
+| `splashThickness` | `number` | `1.5` | Splash ring thickness in px — controls how prominent the splash outline appears. |
+| `thickness` | `number` | `1` | Streak thickness in px |
+
+### SceneConfetti props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `burst` | `boolean` | `false` | When true, runs once and stops (single burst). When false, loops continuously. |
+| `colors` | `DefaultMantineColor[]` | `[ 'red', 'orange', 'yellow', 'green', 'blue', 'violet', 'pink', ]` | Color palette — each piece is randomly assigned one of these colors. Accepts Mantine theme colors. |
+| `count` | `StyleProp<number>` | `80` | Number of confetti pieces (recommended max ~200) — accepts a responsive object like `{ base: 60, md: 120 }` |
+| `duration` | `number` | `4` | Animation duration in seconds (per piece — actual durations are jittered around this) |
+| `flutter` | `number` | `60` | Horizontal flutter range in px (back-and-forth sway during fall) |
+| `maxSize` | `number` | `12` | Maximum piece size in px |
+| `minSize` | `number` | `6` | Minimum piece size in px |
+| `onComplete` | `() => void` | - | Called once the burst has finished settling (ignored when `burst` is false) |
+| `origin` | `SceneConfettiOrigin` | `top` | Where the pieces originate from. `'top'` (default) lets them drift down with gravity. `'bottom'` shoots them upward in a parabolic arc and lets gravity bring them back — the classic "confetti cannon" look. |
+| `rise` | `number` | `320` | Maximum rise distance in px when `origin` is `'bottom'`. Each piece gets a randomized rise between ~60% and 100% of this value. |
+| `seed` | `number` | `42` | PRNG seed for deterministic confetti distribution |
+| `shapes` | `SceneConfettiShape[]` | `['rectangle', 'circle', 'triangle']` | Shape variants used for the pieces (each piece picks one at random) |
+| `speed` | `number` | `1` | Speed factor (multiplier on duration — higher = faster) |
+
+### SceneAurora props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `animate` | `boolean` | `true` | Enable animation |
+| `bands` | `number` | `3` | Number of aurora bands |
+| `blur` | `number` | `60` | Blur amount in px |
+| `colors` | `DefaultMantineColor[]` | `['green', 'teal', 'cyan']` | Colors for the aurora bands — supports Mantine theme colors |
+| `duration` | `number` | `8` | Animation duration in seconds |
+| `position` | `"center" \| "bottom" \| "top"` | `top` | Vertical position of the aurora |
+
+### SceneStarWarp props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `color` | `MantineColor` | `white` | Star color — supports Mantine theme colors |
+| `count` | `StyleProp<number>` | `100` | Number of stars (capped at 200) — accepts a responsive object like `{ base: 50, md: 100 }` |
+| `direction` | `"in" \| "out"` | `out` | Warp direction: 'out' = stars fly away from focal point, 'in' = stars fly toward it |
+| `focalX` | `string` | `50%` | Focal point X position (CSS value) |
+| `focalY` | `string` | `50%` | Focal point Y position (CSS value) |
+| `maxSize` | `number` | `3` | Maximum star size in px |
+| `minSize` | `number` | `1` | Minimum star size in px |
+| `seed` | `number` | `42` | PRNG seed for deterministic star positions |
+| `speed` | `number` | `1` | Speed multiplier — higher = faster |
+| `trail` | `boolean` | `true` | Enable elongated trail effect on stars |
+
+### SceneWaves props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `amplitude` | `number` | `40` | Maximum wave amplitude in px — each layer gets a randomized fraction of this value. |
+| `blur` | `number` | `0` | Optional Gaussian blur in px applied to each layer — useful for dreamy/soft waves. |
+| `colors` | `DefaultMantineColor \| DefaultMantineColor[]` | `blue` | Wave color(s). Pass a single Mantine color to derive shades automatically across layers, or an array of colors mapped per layer. |
+| `count` | `number` | `3` | Number of stacked wave layers — more layers create stronger parallax depth. Capped at 8. |
+| `direction` | `SceneWavesDirection` | `left` | Pan direction. `'left'` (default) scrolls layers leftward, `'right'` scrolls them rightward. |
+| `height` | `number` | `240` | Total height of the wave area in px (defines the SVG viewBox height). |
+| `parallax` | `number` | `1` | Parallax intensity — how much foreground layers differ in speed from background ones. `0` flattens parallax (all layers move at the same speed), `1` is the default differential, larger values exaggerate it. Negative values invert the parallax (background layers move faster than foreground), producing a dreamlike depth effect. Recommended range: `[-1, 2]`. |
+| `position` | `SceneWavesPosition` | `bottom` | Anchor side. `'bottom'` (default) renders waves rising from the bottom edge; `'top'` flips them to fall from the top edge. |
+| `seed` | `number` | `42` | PRNG seed for deterministic layer parameters (amplitude, frequency, phase). |
+| `speed` | `number` | `1` | Speed multiplier for the horizontal pan animation (higher = faster). Combined with `parallax`, this defines the base speed shared by all layers. |
+| `wavelength` | `number` | `480` | Approximate wavelength in px — lower values produce more crests per layer. |
+
+### SceneRadar props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `arcDirection` | `SceneRadarArcDirection` | `up` | Which side the open hemisphere faces — only meaningful when `shape='arc'`. |
+| `blur` | `number` | `0` | Optional Gaussian blur applied to every ring in px — softens the rings for a dreamy look. |
+| `color` | `MantineColor` | `blue` | Ring color — Mantine theme color name or any CSS color. |
+| `count` | `number` | `4` | Number of concurrent waves stacked / emitted in rotation. |
+| `duration` | `number` | `6` | Seconds for a single wave to grow from the origin to `size`. |
+| `interval` | `number` | `1.5` | Seconds between successive emissions. Each wave's `animation-delay` is `index * interval`. |
+| `origin` | `string` | - | Origin of the waves expressed as 'x y' (any CSS length). When omitted, defaults to the edge opposite `arcDirection` (so the arc opens into the viewport) for `shape='arc'`, and to `50% 50%` for `shape='circle'`. |
+| `peakOpacity` | `number` | `0.45` | Brightness at the moment a wave finishes emerging (10% into its lifecycle). From there it fades to 0 as the ring reaches `size`. |
+| `shape` | `SceneRadarShape` | `arc` | Wave shape — `'arc'` clips one hemisphere (Wi-Fi icon look), `'circle'` keeps the full ring. |
+| `size` | `string` | `1400px` | Final diameter the ring grows to at the end of its lifecycle — accepts any CSS length (`'1200px'`, `'60vmax'`, …). |
+| `strokeWidth` | `number` | `2` | Ring outline thickness in pixels. |
+
+### SceneBeams props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `blur` | `number` | `24` | Gaussian blur applied to every beam in px — softens the edges. |
+| `colors` | `DefaultMantineColor \| DefaultMantineColor[]` | `['blue', 'grape', 'cyan']` | Colors cycled across beams — Mantine theme colors or any CSS colors. Pass a single color to paint every beam the same shade, or an array to cycle. |
+| `count` | `number` | `5` | Number of beams rendered. |
+| `direction` | `SceneBeamsDirection` | `vertical` | Sweep axis. `'vertical'` paints columns that traverse left↔right; `'horizontal'` paints rows that traverse top↔bottom. |
+| `maxDuration` | `number` | `12` | Maximum seconds for a beam's traversal across the scene. |
+| `minDuration` | `number` | `4` | Minimum seconds for a beam's traversal across the scene. |
+| `radius` | `MantineRadius \| number` | `999` | Corner radius applied to each beam — accepts a number in px or any CSS length. Pair with a small `width` to get pill / capsule beams, or set to `0` for hard-edged columns. |
+| `seed` | `number` | `1` | Seed for deterministic positions / durations. Same seed → identical layout. |
+| `width` | `number` | `80` | Beam thickness in px (width for vertical beams, height for horizontal). |
+
+### SceneGlobe props
+
+The props of `SceneGlobe` are not listed here: read its type in `node_modules/@gfazioli/mantine-scene/dist/types`.
+
+## Styles API reference
+
+### Scene Styles API reference
+
+**Scene selectors**
+
+| Selector | Static selector | Description |
+| --- | --- | --- |
+| root | `.mantine-Scene-root` | Root element — the container for all layers |
+| gradient | `.mantine-Scene-gradient` | Gradient layer element (Scene.Gradient) |
+| dotGrid | `.mantine-Scene-dotGrid` | Dot grid pattern layer element (Scene.DotGrid) |
+| glow | `.mantine-Scene-glow` | Glow blob layer element (Scene.Glow) |
+| mesh | `.mantine-Scene-mesh` | Mesh gradient layer element (Scene.Mesh) |
+| noise | `.mantine-Scene-noise` | Noise texture layer element (Scene.Noise) |
+| starField | `.mantine-Scene-starField` | Star field layer element (Scene.StarField) |
+| shootingStar | `.mantine-Scene-shootingStar` | Shooting star layer element (Scene.ShootingStar) |
+| snow | `.mantine-Scene-snow` | Snow layer element (Scene.Snow) |
+| rain | `.mantine-Scene-rain` | Rain layer element (Scene.Rain) |
+| confetti | `.mantine-Scene-confetti` | Confetti layer element (Scene.Confetti) |
+| aurora | `.mantine-Scene-aurora` | Aurora layer element (Scene.Aurora) |
+| starWarp | `.mantine-Scene-starWarp` | Star warp layer element (Scene.StarWarp) |
+| waves | `.mantine-Scene-waves` | Waves layer element (Scene.Waves) — wraps the parallax SVG layers |
+| radar | `.mantine-Scene-radar` | Radar layer element (Scene.Radar) — wraps the concentric pulses |
+| beams | `.mantine-Scene-beams` | Beams layer element (Scene.Beams) — wraps the sweeping light columns/rows |
+| globe | `.mantine-Scene-globe` | Globe layer element (Scene.Globe) — wraps the cobe canvas |
+| globeCanvas | `.mantine-Scene-globeCanvas` | The `<canvas>` element rendered by cobe inside Scene.Globe |
+
+**Scene CSS variables**
+
+| Selector | Variable | Description |
+| --- | --- | --- |
+| root | `--scene-z-index` | Controls z-index when fullscreen is true |
+
+**Scene data attributes**
+
+| Selector | Attribute | Condition | Value |
+| --- | --- | --- | --- |
+| root | `data-fullscreen` | `fullscreen` prop is true | - |
+| root | `data-reduced-motion` | `reducedMotion` prop value (`auto`, `always`, or `never`) | - |
+| root | `data-paused` | `lazy` prop is true and the scene is currently outside the viewport | - |
