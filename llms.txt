@@ -2,7 +2,7 @@
 
 > A composable decorative background component for React applications built with Mantine. Layer gradients, glow blobs, dot grids, mesh gradients, and noise textures to create rich atmospheric backgrounds.
 
-- Version: 2.3.0
+- Version: 2.3.1
 - Install: `npm install @gfazioli/mantine-scene`
 - Import: `import { Scene } from '@gfazioli/mantine-scene';`
 - Styles, required once at the root of the application, after `@mantine/core/styles.css`: `import '@gfazioli/mantine-scene/styles.css';`
